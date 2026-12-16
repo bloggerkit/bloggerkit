@@ -1,5 +1,26 @@
 # @blogger-hbs/plugin-lucide
 
+## 0.0.10
+
+### Patch Changes
+
+- [#64](https://github.com/bloggerkit/bloggerkit/pull/64) [`9d15ccb`](https://github.com/bloggerkit/bloggerkit/commit/9d15ccb44f7fafa5559545f855ebb5fb4ba580dd) Thanks [@kumardeo](https://github.com/kumardeo)! - Write the `stroke` option of `@blogger-hbs/plugin-lucide` and the `color` option of `@blogger-hbs/plugin-simple-icons` as Blogger expression strings:
+  
+  - A `"` in the value no longer writes an invalid theme
+  - A value with a line break or ending with a backslash, which a Blogger string can not hold, throws a `RangeError`
+  - `@blogger-hbs/internals` adds `expressionString`
+
+- [#61](https://github.com/bloggerkit/bloggerkit/pull/61) [`f16bc8a`](https://github.com/bloggerkit/bloggerkit/commit/f16bc8a52d02cc77fcfcfa4963037944bd291544) Thanks [@kumardeo](https://github.com/kumardeo)! - `include` lists icons the includable renders even when no template uses them, for names that come from data, such as the links of a widget:
+  
+  - `pluginLucide({ include: ['house', 'mail'] })` adds them to the includable, once each, with the icons the templates use
+  - An unknown name fails the build with the closest one: `Unknown included icon: 'mneu', did you mean 'menu'?`
+  - Included icons without `{{> lucide.includable}}` in the theme fail the build, as used icons do
+
+- [#62](https://github.com/bloggerkit/bloggerkit/pull/62) [`4ef3778`](https://github.com/bloggerkit/bloggerkit/commit/4ef37782e9422af5665f36a0407d723720ffec17) Thanks [@kumardeo](https://github.com/kumardeo)! - The plugin is built on `@blogger-hbs/internals`, which it now depends on. Its options, its errors and the theme it writes are the same
+- Updated dependencies [[`b237b13`](https://github.com/bloggerkit/bloggerkit/commit/b237b132d45cd78e0ece08d10b4d52aff40eb990), [`9d15ccb`](https://github.com/bloggerkit/bloggerkit/commit/9d15ccb44f7fafa5559545f855ebb5fb4ba580dd), [`4ce71c8`](https://github.com/bloggerkit/bloggerkit/commit/4ce71c83feecb25e2852111535356bc909a0672b), [`4ce71c8`](https://github.com/bloggerkit/bloggerkit/commit/4ce71c83feecb25e2852111535356bc909a0672b), [`4ef3778`](https://github.com/bloggerkit/bloggerkit/commit/4ef37782e9422af5665f36a0407d723720ffec17), [`977fb1c`](https://github.com/bloggerkit/bloggerkit/commit/977fb1c0a22f67870aeb623223497a1f41d09b7b)]:
+  - blogger-hbs@0.0.12
+  - @blogger-hbs/internals@0.0.1
+
 ## 0.0.9
 
 ### Patch Changes
