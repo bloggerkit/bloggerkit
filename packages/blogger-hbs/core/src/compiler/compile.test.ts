@@ -136,7 +136,7 @@ describe('templates', () => {
 		const output = await render(
 			{
 				'index.hbs':
-					'<a>{{import "./card.hbs" ctx=post}}{{import "./card.hbs" ctx=(hash title="Hi")}}{{import "./card.hbs"}}</a>',
+					'<a>{{import "./card.hbs" ctx=post}}{{import "./card.hbs" ctx=(object title="Hi")}}{{import "./card.hbs"}}</a>',
 				'card.hbs': '<b>{{title}}</b>',
 			},
 			{ context: { title: 'Page', post: { title: 'Post' } } },

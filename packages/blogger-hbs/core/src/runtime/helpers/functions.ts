@@ -462,14 +462,12 @@ export function array(...input: unknown[]): unknown[] {
 	return argumentsOf(input);
 }
 
-/** An object of the hash, `(hash a=1 b=2)`. */
-export function hash(...input: unknown[]): Record<string, unknown> {
+/** An object of the hash, `(object a=1 b=2)`. */
+export function object(...input: unknown[]): Record<string, unknown> {
 	const options = optionsOf(input);
 	expectCount(argumentsOf(input), 0);
 	return options.hash;
 }
-
-export { hash as object };
 
 /**
  * Integers from `start` to `end`, both included, `{{#each (range 1 5)}}`.

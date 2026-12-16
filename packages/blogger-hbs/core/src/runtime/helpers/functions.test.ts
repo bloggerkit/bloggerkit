@@ -238,7 +238,7 @@ describe('values', () => {
 		['{{typeOf 1}} {{typeOf "x"}} {{typeOf a}}', 'number string undefined'],
 		['{{lookup (fromJson \'{"a":[1,2]}\') "a"}}', '1,2'],
 		['{{toJson (array 1 "x")}}', '[1,&quot;x&quot;]'],
-		['{{{toJson (hash a=1) 1}}}', '{\n "a": 1\n}'],
+		['{{{toJson (object a=1) 1}}}', '{\n "a": 1\n}'],
 		['{{{toJson (object a=1)}}}', '{"a":1}'],
 		['{{length (array 1 2 3)}}', '3'],
 	])('%s is %o', async (template, output) => {
@@ -257,7 +257,7 @@ describe('values', () => {
 			'{{toJson 1 true}}',
 			"Helper 'toJson': Expected argument 2 to be a string or a number, got: true",
 		],
-		['{{hash 1}}', "Helper 'hash': Expected no arguments, but got 1"],
+		['{{object 1}}', "Helper 'object': Expected no arguments, but got 1"],
 	])('%s fails', async (template, message) => {
 		assert.strictEqual(
 			await runError(template),
