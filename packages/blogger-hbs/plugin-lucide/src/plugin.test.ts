@@ -199,6 +199,20 @@ describe('options', () => {
 		assert.include(output, `expr:stroke='data:props.stroke ?: "a&apos;b"'`);
 	});
 
+	test('writes a quote in the stroke as one of the expression string', async () => {
+		const output = await render('<a>{{> lucide.includable}}</a>', {
+			stroke: 'a"b',
+		});
+		assert.include(output, `expr:stroke='data:props.stroke ?: "a\\&quot;b"'`);
+	});
+
+	test('rejects a stroke that a string can not hold', () => {
+		assert.throws(
+			() => pluginLucide({ stroke: 'a\\' }),
+			/^A Blogger string can not hold a line break or end with a backslash/,
+		);
+	});
+
 	test('a fallback icon', async () => {
 		const output = await render('<a>{{> lucide.includable}}</a>', {
 			fallback: 'menu',

@@ -1,3 +1,4 @@
+export { expressionString } from './expression';
 export {
 	createIconPlugin,
 	type IconPluginOptions,

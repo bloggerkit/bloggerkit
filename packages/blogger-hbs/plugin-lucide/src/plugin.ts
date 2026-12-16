@@ -1,6 +1,7 @@
 import {
 	createIconPlugin,
 	escapeXml,
+	expressionString,
 	type IconPluginOptions,
 } from '@blogger-hbs/internals';
 import type { LucideIconData } from '@lucide/icons';
@@ -45,7 +46,7 @@ export function pluginLucide(options: LucideOptions = {}): CompilePlugin {
 			icons: ICON_NAMES,
 			iconsUrl: 'https://lucide.dev/icons',
 			props: ['size', 'stroke', 'strokeWidth', 'class'],
-			svgAttributes: `aria-hidden='true' expr:height='data:props.size ?: ${size}' expr:stroke='data:props.stroke ?: "${escapeXml(stroke)}"' expr:stroke-width='data:props.strokeWidth ?: ${strokeWidth}' expr:width='data:props.size ?: ${size}' fill='none' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'`,
+			svgAttributes: `aria-hidden='true' expr:height='data:props.size ?: ${size}' expr:stroke='data:props.stroke ?: ${expressionString(stroke)}' expr:stroke-width='data:props.strokeWidth ?: ${strokeWidth}' expr:width='data:props.size ?: ${size}' fill='none' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'`,
 			renderIcon: async (name) =>
 				(await loadIcon(name as IconName)).node.map(nodeToXml).join(''),
 		},
