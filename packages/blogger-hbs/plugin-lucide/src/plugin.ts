@@ -19,6 +19,11 @@ export interface LucideOptions {
 	 * to render an empty icon.
 	 */
 	fallback?: IconName | false;
+	/**
+	 * Icons the includable renders even when no template uses them, for names
+	 * that come from data: `['house', 'menu']`.
+	 */
+	include?: readonly IconName[];
 	/** Default width and height, `24` by default. */
 	size?: number;
 	/** Default stroke color, `currentColor` by default. */
@@ -55,6 +60,7 @@ export function pluginLucide(options: LucideOptions = {}): CompilePlugin {
 	const {
 		id = '@lucide',
 		fallback = 'circle-slash',
+		include = [],
 		size = 24,
 		stroke = 'currentColor',
 		strokeWidth = 2,
@@ -72,6 +78,27 @@ export function pluginLucide(options: LucideOptions = {}): CompilePlugin {
 			{ plugin: PLUGIN_NAME },
 		);
 	}
+
+	if (
+		!Array.isArray(include) ||
+		include.some((name) => typeof name !== 'string')
+	) {
+		throw new PluginError(
+			`Plugin '${PLUGIN_NAME}': Expected 'include' to be an array of icon names`,
+			{ plugin: PLUGIN_NAME },
+		);
+	}
+	const unknownIncluded = include.filter((name) => !isIcon(name));
+	if (unknownIncluded.length > 0) {
+		throw new PluginError(
+			`Plugin '${PLUGIN_NAME}': ${unknownIcons(
+				unknownIncluded.map((name) => ({ name, usages: [] })),
+				'included icon',
+			)}`,
+			{ plugin: PLUGIN_NAME },
+		);
+	}
+	const included = [...new Set(include)];
 
 	return {
 		name: PLUGIN_NAME,
@@ -104,14 +131,20 @@ export function pluginLucide(options: LucideOptions = {}): CompilePlugin {
 
 		// the includable needs every icon used, which is only known now
 		async finalize({ provided, missing, requests }, plugin) {
-			const icons = provided.filter(isIconPartial).sort();
+			const used = provided.filter(isIconPartial).sort();
+			const icons = [...new Set([...used, ...included])].sort();
 
 			if (!missing.includes(INCLUDABLE)) {
-				if (icons.length > 0) {
+				const renders = `but not '{{> ${PLUGIN_NAME}.${INCLUDABLE}}}', which renders them. Add it once to the theme`;
+				if (used.length > 0) {
 					const first = requests.find(({ name }) => isIconPartial(name));
 					plugin.error(
-						`Icons are used (${icons.join(', ')}) but not '{{> ${PLUGIN_NAME}.${INCLUDABLE}}}', which renders them. Add it once to the theme`,
+						`Icons are used (${used.join(', ')}) ${renders}`,
 						first?.usages[0],
+					);
+				} else if (included.length > 0) {
+					plugin.error(
+						`Icons are included (${[...included].sort().join(', ')}) ${renders}`,
 					);
 				}
 				return;

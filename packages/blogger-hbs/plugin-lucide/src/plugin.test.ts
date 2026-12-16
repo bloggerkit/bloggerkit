@@ -227,4 +227,36 @@ describe('options', () => {
 			/^Plugin 'lucide': Unknown fallback icon:\n {2}'mneu', did you mean 'menu'\?/,
 		);
 	});
+
+	test('icons to include, for names from data', async () => {
+		const output = await render(
+			"<a>{{> lucide.menu}}<b:include data='{ name: data:icon }' name='@lucide'/>{{> lucide.includable}}</a>",
+			{ include: ['menu', 'house', 'house'] },
+		);
+		assert.deepEqual(cases(output), ['house', 'menu']);
+	});
+
+	test('included icons require the includable', async () => {
+		const root = await createFixture('<a/>');
+		await assertRejects(
+			compile(root, { include: ['menu', 'house'] }),
+			/^Plugin 'lucide': Icons are included \(house, menu\) but not '\{\{> lucide\.includable\}\}', which renders them\. Add it once to the theme$/,
+		);
+	});
+
+	test('rejects unknown icons to include', () => {
+		assert.throws(
+			() => pluginLucide({ include: ['house', 'mneu' as never] }),
+			/^Plugin 'lucide': Unknown included icon:\n {2}'mneu', did you mean 'menu'\?/,
+		);
+	});
+
+	test('rejects icons to include that are not an array of names', () => {
+		for (const include of ['house', [1]]) {
+			assert.throws(
+				() => pluginLucide({ include: include as never }),
+				"Plugin 'lucide': Expected 'include' to be an array of icon names",
+			);
+		}
+	});
 });
