@@ -2,6 +2,7 @@ import Handlebars, { type TemplateDelegate } from 'handlebars/runtime';
 import {
 	FORBIDDEN_KEYS,
 	NAME_DENYLIST_REGEX,
+	NOW_DATA_KEY,
 	TEMPLATE_FORMAT,
 } from '../constants';
 import {
@@ -236,7 +237,11 @@ function setup(
 		plugins,
 		draw(context, data) {
 			// what one render keeps track of, read by the `import` helper
-			const frame = { ...data, [RUNTIMES_DATA_KEY]: new Set<string>() };
+			const frame = {
+				...data,
+				[RUNTIMES_DATA_KEY]: new Set<string>(),
+				[NOW_DATA_KEY]: new Date(),
+			};
 			return restoreLinebreaks(main(context, { data: frame }));
 		},
 	};
