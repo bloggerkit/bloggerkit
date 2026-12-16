@@ -1,7 +1,10 @@
+import { NOW_DATA_KEY } from '../../constants';
+import { describeValue } from '../../utils/suggest';
 import {
 	argumentsOf,
 	expectArray,
 	expectCount,
+	expectDate,
 	expectInteger,
 	expectList,
 	expectNumber,
@@ -563,4 +566,99 @@ export function fromJson(...input: unknown[]): unknown {
 	} catch (error) {
 		throw new SyntaxError('Failed to parse JSON', { cause: error });
 	}
+}
+
+// dates, in UTC unless a `timeZone` is given
+
+const DEFAULT_LOCALE = 'en-US';
+const DEFAULT_TIME_ZONE = 'UTC';
+
+/** A date of an ISO 8601 string or a timestamp: `(date '2025-03-01')`. */
+export function date(...input: unknown[]): Date {
+	const args = argumentsOf(input);
+	expectCount(args, 1);
+	return expectDate(args, 0);
+}
+
+/** The time of the render, the same for every `now` in it. */
+export function now(...input: unknown[]): Date {
+	expectCount(argumentsOf(input), 0);
+	const time = optionsOf(input).data?.[NOW_DATA_KEY];
+	return time instanceof Date ? time : new Date();
+}
+
+/** Milliseconds since 1970-01-01 UTC. */
+export function timestamp(...input: unknown[]): number {
+	const args = argumentsOf(input);
+	expectCount(args, 1);
+	return expectDate(args, 0).getTime();
+}
+
+/** `2025-03-01T00:00:00.000Z`, always in UTC. */
+export function isoDate(...input: unknown[]): string {
+	const args = argumentsOf(input);
+	expectCount(args, 1);
+	return expectDate(args, 0).toISOString();
+}
+
+export function year(...input: unknown[]): number {
+	return datePart(input, 'year');
+}
+
+/** From 1 for January to 12. */
+export function month(...input: unknown[]): number {
+	return datePart(input, 'month');
+}
+
+/** The day of the month, from 1. */
+export function day(...input: unknown[]): number {
+	return datePart(input, 'day');
+}
+
+/** A part of a date in the time zone of the `timeZone` hash option, `{{year d timeZone='Asia/Kolkata'}}`. */
+function datePart(input: unknown[], part: 'year' | 'month' | 'day'): number {
+	const args = argumentsOf(input);
+	expectCount(args, 1);
+	const value = expectDate(args, 0);
+	const { timeZone = DEFAULT_TIME_ZONE, ...rest } = optionsOf(input).hash;
+	const unknown = Object.keys(rest);
+	if (unknown.length > 0) {
+		throw new TypeError(
+			`Expected no option but 'timeZone', got: ${unknown.join(', ')}`,
+		);
+	}
+	if (typeof timeZone !== 'string') {
+		throw new TypeError(
+			`Expected 'timeZone' to be a string, got: ${describeValue(timeZone)}`,
+		);
+	}
+	const parts = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+		timeZone,
+		year: 'numeric',
+		month: 'numeric',
+		day: 'numeric',
+	}).formatToParts(value);
+	return Number(parts.find((item) => item.type === part)?.value);
+}
+
+/**
+ * The date as `Intl.DateTimeFormat` formats it with the hash as its options,
+ * `locale` too: `{{formatDate d year='numeric' month='long' locale='de'}}`.
+ * The locale is `en-US` and the time zone `UTC` unless given.
+ */
+export function formatDate(...input: unknown[]): string {
+	const args = argumentsOf(input);
+	expectCount(args, 1);
+	const value = expectDate(args, 0);
+	const {
+		locale = DEFAULT_LOCALE,
+		timeZone = DEFAULT_TIME_ZONE,
+		...format
+	} = optionsOf(input).hash;
+	if (typeof locale !== 'string') {
+		throw new TypeError(
+			`Expected 'locale' to be a string, got: ${describeValue(locale)}`,
+		);
+	}
+	return new Intl.DateTimeFormat(locale, { ...format, timeZone }).format(value);
 }

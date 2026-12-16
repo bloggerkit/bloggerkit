@@ -61,6 +61,9 @@ export const ATTRIBUTE_NAME_REGEX =
  */
 export const TEMPLATE_FORMAT = 1;
 
+/** Data key of the time of a render, so every `now` in it is the same time. */
+export const NOW_DATA_KEY = '__now';
+
 /** Hash keys the compiler uses to pass information about an `import` to the runtime. */
 export const CHUNK_HASH_KEY = '__chunk';
 export const INDENT_HASH_KEY = '__indent';

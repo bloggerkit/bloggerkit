@@ -108,6 +108,100 @@ export function expectObject(
 	return value as Record<string, unknown>;
 }
 
+/** `2025-03-01`, or a date and a time with `Z` or an offset: `2025-03-01T10:00:00+05:30`. */
+const ISO_DATE =
+	/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(?:Z|([+-])(\d{2}):(\d{2})))?$/;
+
+/**
+ * Throws unless argument `index` (0-based) is a valid `Date`, an ISO 8601
+ * string or a timestamp in milliseconds. A day without a time is midnight UTC,
+ * and a time needs `Z` or an offset, so a date is the same on every machine.
+ */
+export function expectDate(args: readonly unknown[], index: number): Date {
+	const value = args[index];
+	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) {
+			throw invalidArgument(index, 'a valid date', value);
+		}
+		return value;
+	}
+	if (typeof value === 'number') {
+		const date = new Date(Number.isInteger(value) ? value : Number.NaN);
+		if (Number.isNaN(date.getTime())) {
+			throw invalidArgument(index, 'a timestamp in milliseconds', value);
+		}
+		return date;
+	}
+	if (typeof value === 'string') {
+		const date = parseIsoDate(value);
+		if (!date) {
+			throw invalidArgument(
+				index,
+				'an ISO 8601 date, such as 2025-03-01 or 2025-03-01T10:00:00Z',
+				value,
+			);
+		}
+		return date;
+	}
+	throw invalidArgument(
+		index,
+		'a date, an ISO 8601 string or a timestamp',
+		value,
+	);
+}
+
+/** @returns The date, or `undefined` when the text is not one or is not a real day and time. */
+function parseIsoDate(text: string): Date | undefined {
+	const match = ISO_DATE.exec(text);
+	if (!match) {
+		return undefined;
+	}
+	const [, year, month, day, hour = '0', minute = '0', second = '0'] = match;
+	const [
+		,
+		,
+		,
+		,
+		,
+		,
+		,
+		fraction = '0',
+		sign,
+		offsetHours = '0',
+		offsetMinutes = '0',
+	] = match;
+	if (
+		Number(hour) > 23 ||
+		Number(minute) > 59 ||
+		Number(second) > 59 ||
+		Number(offsetHours) > 23 ||
+		Number(offsetMinutes) > 59
+	) {
+		return undefined;
+	}
+	const date = new Date(0);
+	// `setUTCFullYear`, unlike `Date.UTC`, keeps the years 0 to 99 as they are
+	date.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+	date.setUTCHours(
+		Number(hour),
+		Number(minute),
+		Number(second),
+		Number(fraction.padEnd(3, '0')),
+	);
+	// a day past the end of its month moves into the next one
+	if (
+		date.getUTCFullYear() !== Number(year) ||
+		date.getUTCMonth() !== Number(month) - 1 ||
+		date.getUTCDate() !== Number(day)
+	) {
+		return undefined;
+	}
+	const offset =
+		(sign === '-' ? -1 : 1) *
+		(Number(offsetHours) * 60 + Number(offsetMinutes));
+	return new Date(date.getTime() - offset * 60_000);
+}
+
 /** `Expected argument 2 to be a string, got: 5` */
 export function invalidArgument(
 	index: number,

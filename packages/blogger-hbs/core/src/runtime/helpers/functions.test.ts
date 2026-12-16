@@ -1,4 +1,4 @@
-import { assert, describe, test } from 'vitest';
+import { assert, describe, onTestFinished, test } from 'vitest';
 import { render } from '../../../test/fixture';
 
 /** Renders `<a>{{template}}</a>` with `context`, the output without the tag. */
@@ -407,6 +407,139 @@ describe('more collections', () => {
 		assert.strictEqual(
 			await runError(template, context),
 			`${message} (./index.hbs:1:4)`,
+		);
+	});
+});
+
+describe('dates', () => {
+	const context = {
+		d: '2025-03-01T10:30:00Z',
+		late: '2025-12-31T23:30:00Z',
+		tooLate: 8_640_000_000_000_001,
+	};
+
+	test.each([
+		['{{isoDate (date "2025-03-01")}}', '2025-03-01T00:00:00.000Z'],
+		['{{isoDate (date "2025-03-01T10:30+05:30")}}', '2025-03-01T05:00:00.000Z'],
+		['{{isoDate (date "2025-03-01T10:30:15.5Z")}}', '2025-03-01T10:30:15.500Z'],
+		['{{isoDate (date 1735689600000)}}', '2025-01-01T00:00:00.000Z'],
+		['{{isoDate (date (date "2025-03-01"))}}', '2025-03-01T00:00:00.000Z'],
+		['{{isoDate "0099-01-01"}}', '0099-01-01T00:00:00.000Z'],
+		['{{isoDate "2024-02-29"}}', '2024-02-29T00:00:00.000Z'],
+		['{{isoDate d}}', '2025-03-01T10:30:00.000Z'],
+		['{{timestamp "2025-01-01"}}', '1735689600000'],
+		['{{lt (timestamp "2025-01-01") (timestamp d)}}', 'true'],
+		['{{year d}}-{{month d}}-{{day d}}', '2025-3-1'],
+		['{{year late}} {{month late}} {{day late}}', '2025 12 31'],
+		[
+			"{{year late timeZone='Asia/Kolkata'}} {{month late timeZone='Asia/Kolkata'}} {{day late timeZone='Asia/Kolkata'}}",
+			'2026 1 1',
+		],
+		['{{add (month d) 1}}', '4'],
+		[
+			"{{formatDate d year='numeric' month='long' day='numeric'}}",
+			'March 1, 2025',
+		],
+		['{{formatDate d}}', '3/1/2025'],
+		["{{formatDate d month='long' locale='de'}}", 'März'],
+		["{{formatDate late day='numeric' timeZone='Asia/Kolkata'}}", '1'],
+		[
+			"{{formatDate d hour='2-digit' minute='2-digit' hourCycle='h23'}}",
+			'10:30',
+		],
+	])('%s is %o', async (template, output) => {
+		assert.strictEqual(await run(template, context), output);
+	});
+
+	test('the same on a machine in another time zone', async () => {
+		const zone = process.env.TZ;
+		process.env.TZ = 'Pacific/Kiritimati';
+		onTestFinished(() => {
+			if (zone === undefined) {
+				delete process.env.TZ;
+			} else {
+				process.env.TZ = zone;
+			}
+		});
+		assert.strictEqual(
+			await run(
+				'{{isoDate "2025-03-01"}} {{year late}} {{day late}} {{formatDate d hour="2-digit" minute="2-digit" hourCycle="h23"}}',
+				context,
+			),
+			'2025-03-01T00:00:00.000Z 2025 31 10:30',
+		);
+	});
+
+	test('now is the time of the render, the same for each use', async () => {
+		const before = Date.now();
+		const output = await run(
+			'{{timestamp (now)}} {{eq (now) (now)}} {{#with (now) as |t|}}{{#each (array 1 2)}}{{eq (now) t}}{{/each}}{{/with}}',
+		);
+		const [time, ...rest] = output.split(' ');
+		assert.isAtLeast(Number(time), before);
+		assert.isAtMost(Number(time), Date.now());
+		assert.deepStrictEqual(rest, ['true', 'truetrue']);
+	});
+
+	const isoExpected =
+		'Expected argument 1 to be an ISO 8601 date, such as 2025-03-01 or 2025-03-01T10:00:00Z, got:';
+
+	test.each([
+		['{{date}}', "Helper 'date': Expected exactly 1 argument, but got 0"],
+		['{{date "2025-02-30"}}', `Helper 'date': ${isoExpected} '2025-02-30'`],
+		['{{date "2025-13-01"}}', `Helper 'date': ${isoExpected} '2025-13-01'`],
+		[
+			'{{date "2025-03-01T10:00"}}',
+			`Helper 'date': ${isoExpected} '2025-03-01T10:00'`,
+		],
+		[
+			'{{date "2025-03-01T24:00Z"}}',
+			`Helper 'date': ${isoExpected} '2025-03-01T24:00Z'`,
+		],
+		[
+			'{{date "March 1, 2025"}}',
+			`Helper 'date': ${isoExpected} 'March 1, 2025'`,
+		],
+		[
+			'{{date 1.5}}',
+			"Helper 'date': Expected argument 1 to be a timestamp in milliseconds, got: 1.5",
+		],
+		[
+			'{{date tooLate}}',
+			"Helper 'date': Expected argument 1 to be a timestamp in milliseconds, got: 8640000000000001",
+		],
+		[
+			'{{date true}}',
+			"Helper 'date': Expected argument 1 to be a date, an ISO 8601 string or a timestamp, got: true",
+		],
+		['{{now 1}}', "Helper 'now': Expected no arguments, but got 1"],
+		[
+			"{{year d timezone='UTC'}}",
+			"Helper 'year': Expected no option but 'timeZone', got: timezone",
+		],
+		[
+			'{{month d timeZone=1}}',
+			"Helper 'month': Expected 'timeZone' to be a string, got: 1",
+		],
+		[
+			'{{formatDate d locale=1}}',
+			"Helper 'formatDate': Expected 'locale' to be a string, got: 1",
+		],
+	])('%s fails', async (template, message) => {
+		assert.strictEqual(
+			await runError(template, context),
+			`${message} (./index.hbs:1:4)`,
+		);
+	});
+
+	test.each([
+		"{{day d timeZone='Mars/Base'}}",
+		"{{formatDate d timeZone='Mars/Base'}}",
+		"{{formatDate d month='longest'}}",
+	])('%s fails with the message of Intl', async (template) => {
+		assert.match(
+			await runError(template, context),
+			/^Helper '\w+': .+ \(\.\/index\.hbs:1:4\)$/,
 		);
 	});
 });
