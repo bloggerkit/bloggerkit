@@ -42,12 +42,27 @@ Blogger only accepts a `<b:includable>` in a widget or a default markup, a widge
 
 Each icon becomes `<b:include data='{ name: "menu", size: "16", class: "icon" }' name='@lucide'/>`. The props are `size`, `stroke`, `strokeWidth` and `class`.
 
+## Icons from data
+
+The includable only renders the icons the templates use, to keep the theme small. An icon whose name comes from data, such as a link of a widget, renders the fallback icon unless it is listed in `include`:
+
+```ts
+pluginLucide({ include: ['house', 'mail', 'rss'] });
+```
+
+```xml
+<b:loop values='data:links' var='link'>
+  <b:include data='{ name: data:link.icon, size: 16 }' name='@lucide'/>
+</b:loop>
+```
+
 ## Options
 
-| Option        | Default          | Description                                                                          |
-| ------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| `id`          | `'@lucide'`      | Id of the includable rendering the icons.                                            |
-| `fallback`    | `'circle-slash'` | Icon rendered for a name the includable does not know, `false` for an empty icon.    |
-| `size`        | `24`             | Default width and height.                                                            |
-| `stroke`      | `'currentColor'` | Default stroke color.                                                                |
-| `strokeWidth` | `2`              | Default stroke width.                                                                |
+| Option        | Default          | Description                                                                       |
+| ------------- | ---------------- | --------------------------------------------------------------------------------- |
+| `id`          | `'@lucide'`      | Id of the includable rendering the icons.                                         |
+| `fallback`    | `'circle-slash'` | Icon rendered for a name the includable does not know, `false` for an empty icon. |
+| `include`     | `[]`             | Icons rendered even when no template uses them, for names that come from data.    |
+| `size`        | `24`             | Default width and height.                                                         |
+| `stroke`      | `'currentColor'` | Default stroke color.                                                             |
+| `strokeWidth` | `2`              | Default stroke width.                                                             |
