@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import Handlebars from 'handlebars';
 import {
 	CHUNK_HASH_KEY,
+	CONTEXT_HASH_KEY,
 	JSON_EXTENSIONS,
 	SCRIPT_EXTENSIONS,
 	STYLE_EXTENSIONS,
@@ -125,14 +126,21 @@ export async function scan(
 			assertSupportedOptions(kind, item, where);
 
 			if (item.node.type === 'BlockStatement') {
-				if (kind !== 'template') {
+				if (kind !== 'template' && kind !== 'data') {
 					throw located(
-						`'import' block of ${kind} '${item.specifier}' is not supported, only templates can have a block`,
+						`'import' block of ${kind} '${item.specifier}' is not supported, only templates and data can have a block`,
 						where,
 					);
 				}
 				if (item.node.inverse) {
 					throw located(`'import' block does not support '{{else}}'`, where);
+				}
+				const { blockParams = [] } = item.node.program;
+				if (blockParams.length > 1) {
+					throw located(
+						`'import' block takes one block parameter, got: as |${blockParams.join(' ')}|`,
+						where,
+					);
 				}
 			}
 
@@ -277,18 +285,19 @@ function assertSupportedOptions(
 	item: ValidImport,
 	where: Location,
 ): void {
-	if (kind === 'script') {
-		return;
-	}
-
 	const options = [
 		...(item.dependsOn.length > 0 ? ['depends-on'] : []),
 		...item.hashKeys,
 	];
-	const unsupported = options.find(
-		(key) =>
-			kind !== 'style' || key === 'depends-on' || key.startsWith('script'),
-	);
+	const unsupported = options.find((key) => {
+		if (key === CONTEXT_HASH_KEY) {
+			return kind !== 'template';
+		}
+		if (kind === 'script') {
+			return false;
+		}
+		return kind !== 'style' || key === 'depends-on' || key.startsWith('script');
+	});
 
 	if (unsupported !== undefined) {
 		throw located(
