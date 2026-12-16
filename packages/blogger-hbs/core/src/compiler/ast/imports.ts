@@ -1,4 +1,8 @@
-import { ATTRIBUTE_NAME_REGEX, OUTPUT_FLAGS } from '../../constants';
+import {
+	ATTRIBUTE_NAME_REGEX,
+	CONTEXT_HASH_KEY,
+	OUTPUT_FLAGS,
+} from '../../constants';
 import type {
 	BlockStatement,
 	Expression,
@@ -107,7 +111,11 @@ export function extractImports(node: Node): Import[] {
 				continue;
 			}
 
-			if (ASSET_KEYS.has(key) || isAssetAttribute(key)) {
+			if (
+				key === CONTEXT_HASH_KEY ||
+				ASSET_KEYS.has(key) ||
+				isAssetAttribute(key)
+			) {
 				hashKeys.push(key);
 				continue;
 			}

@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import Handlebars from 'handlebars';
 import {
 	CHUNK_HASH_KEY,
+	CONTEXT_HASH_KEY,
 	JSON_EXTENSIONS,
 	SCRIPT_EXTENSIONS,
 	STYLE_EXTENSIONS,
@@ -284,18 +285,19 @@ function assertSupportedOptions(
 	item: ValidImport,
 	where: Location,
 ): void {
-	if (kind === 'script') {
-		return;
-	}
-
 	const options = [
 		...(item.dependsOn.length > 0 ? ['depends-on'] : []),
 		...item.hashKeys,
 	];
-	const unsupported = options.find(
-		(key) =>
-			kind !== 'style' || key === 'depends-on' || key.startsWith('script'),
-	);
+	const unsupported = options.find((key) => {
+		if (key === CONTEXT_HASH_KEY) {
+			return kind !== 'template';
+		}
+		if (kind === 'script') {
+			return false;
+		}
+		return kind !== 'style' || key === 'depends-on' || key.startsWith('script');
+	});
 
 	if (unsupported !== undefined) {
 		throw located(

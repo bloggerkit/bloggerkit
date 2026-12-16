@@ -3,7 +3,11 @@ import Handlebars, {
 	type HelperOptions,
 	type TemplateDelegate,
 } from 'handlebars/runtime';
-import { CHUNK_HASH_KEY, INDENT_HASH_KEY } from '../constants';
+import {
+	CHUNK_HASH_KEY,
+	CONTEXT_HASH_KEY,
+	INDENT_HASH_KEY,
+} from '../constants';
 import { describeValue } from '../utils/suggest';
 import type {
 	MinimalChunk,
@@ -36,10 +40,11 @@ const IMPORTABLE = new Set<MinimalChunk['type']>([
  * The `import` helper: embeds templates, renders scripts and styles as tags,
  * and returns the parsed value of json files.
  *
- * A `{{#import}}` block of a template is available to the imported template
- * as `{{> @partial-block}}`, the value given to it being the context of the
- * block and its block parameter. A block of data has the data as its context
- * and its block parameter.
+ * A template renders with the context of the import, or the one given as
+ * `ctx`. A `{{#import}}` block of a template is available to the imported
+ * template as `{{> @partial-block}}`, the value given to it being the context
+ * of the block and its block parameter. A block of data has the data as its
+ * context and its block parameter.
  *
  * The compiler tags every import with the id of the chunk it resolved to.
  * Scripts and styles are bundled once but rendered wherever they are imported.
@@ -78,7 +83,9 @@ export function createImportHelper(
 			case 'template':
 				return indented(
 					renderImportedTemplate(
-						this,
+						CONTEXT_HASH_KEY in options.hash
+							? options.hash[CONTEXT_HASH_KEY]
+							: this,
 						templates.get(id as string),
 						specifier,
 						options,
@@ -99,7 +106,7 @@ export function createImportHelper(
 }
 
 /**
- * An imported template rendered with the same context, a block import being
+ * An imported template rendered with the given context, a block import being
  * its `{{> @partial-block}}`.
  */
 function renderImportedTemplate(

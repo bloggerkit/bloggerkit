@@ -132,6 +132,53 @@ describe('templates', () => {
 		await assertRejects(compileTemplate({ root }), error);
 	});
 
+	test('renders an imported template with the context given as ctx', async () => {
+		const output = await render(
+			{
+				'index.hbs':
+					'<a>{{import "./card.hbs" ctx=post}}{{import "./card.hbs" ctx=(hash title="Hi")}}{{import "./card.hbs"}}</a>',
+				'card.hbs': '<b>{{title}}</b>',
+			},
+			{ context: { title: 'Page', post: { title: 'Post' } } },
+		);
+		assert.strictEqual(output, '<a><b>Post</b><b>Hi</b><b>Page</b></a>');
+	});
+
+	test('an import block given ctx keeps its own context', async () => {
+		const output = await render(
+			{
+				'index.hbs':
+					'{{#import "./layout.hbs" ctx=page}}<main>{{title}}</main>{{/import}}',
+				'layout.hbs': '<html><h1>{{title}}</h1>{{> @partial-block}}</html>',
+			},
+			{ context: { title: 'Blog', page: { title: 'Home' } } },
+		);
+		assert.strictEqual(output, '<html><h1>Home</h1><main>Home</main></html>');
+	});
+
+	test.each([
+		[
+			'./data.json',
+			/'import' of data '\.\/data\.json' does not support option 'ctx'/,
+		],
+		[
+			'./main.js',
+			/'import' of script '\.\/main\.js' does not support option 'ctx'/,
+		],
+		[
+			'./main.css',
+			/'import' of style '\.\/main\.css' does not support option 'ctx'/,
+		],
+	])('rejects ctx on an import of %s', async (specifier, error) => {
+		const root = await createFixture({
+			'index.hbs': `{{import "${specifier}" ctx=post}}`,
+			'data.json': '{}',
+			'main.js': '',
+			'main.css': '',
+		});
+		await assertRejects(compileTemplate({ root }), error);
+	});
+
 	test('returns the data of json imports', async () => {
 		const output = await render({
 			'index.hbs':

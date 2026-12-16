@@ -68,6 +68,9 @@ export const NOW_DATA_KEY = '__now';
 export const CHUNK_HASH_KEY = '__chunk';
 export const INDENT_HASH_KEY = '__indent';
 
+/** Option of a template `import` giving the context it renders with: `{{import "./card.hbs" ctx=post}}`. */
+export const CONTEXT_HASH_KEY = 'ctx';
+
 /**
  * Whitespace, the dot separating a plugin from its partials and data, and the
  * characters Handlebars does not allow in identifiers.
