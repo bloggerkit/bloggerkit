@@ -56,6 +56,82 @@ describe('templates', () => {
 		assert.strictEqual(output, '<html><main>Hi</main></html>');
 	});
 
+	test('names the value given to the partial block', async () => {
+		const output = await render(
+			{
+				'index.hbs':
+					'{{#import "./list.hbs" as |post|}}<a href="{{post.url}}">{{post.title}}</a>{{/import}}',
+				'list.hbs':
+					'<ul>{{#each posts}}<li>{{> @partial-block this}}</li>{{/each}}</ul>',
+			},
+			{
+				context: {
+					posts: [
+						{ title: 'A', url: '/a' },
+						{ title: 'B', url: '/b' },
+					],
+				},
+			},
+		);
+		assert.strictEqual(
+			output,
+			'<ul><li><a href="/a">A</a></li><li><a href="/b">B</a></li></ul>',
+		);
+	});
+
+	test('names the context of the imported template without a value', async () => {
+		const output = await render(
+			{
+				'index.hbs':
+					'{{#import "./layout.hbs" as |page|}}<main>{{page.title}}</main>{{/import}}',
+				'layout.hbs': '<html>{{> @partial-block}}</html>',
+			},
+			{ context: { title: 'Hi' } },
+		);
+		assert.strictEqual(output, '<html><main>Hi</main></html>');
+	});
+
+	test('keeps the block parameter of each nested import block', async () => {
+		const output = await render({
+			'index.hbs':
+				'{{#import "./outer.hbs" as |a|}}{{#import "./inner.hbs" as |b|}}{{a}}{{b}}{{/import}}{{/import}}',
+			'outer.hbs': '<o>{{> @partial-block "x"}}</o>',
+			'inner.hbs': '<i>{{> @partial-block "y"}}</i>',
+		});
+		assert.strictEqual(output, '<o><i>xy</i></o>');
+	});
+
+	test('renders import blocks of data with the data', async () => {
+		const output = await render({
+			'index.hbs':
+				'{{#import "./data.json"}}<a>{{name}}</a>{{/import}}{{#import "./data.json" as |blog|}}<b>{{blog.name}}</b>{{/import}}',
+			'data.json': '{ "name": "Blog" }',
+		});
+		assert.strictEqual(output, '<a>Blog</a><b>Blog</b>');
+	});
+
+	test.each([
+		[
+			'{{#import "./data.json" as |a b|}}{{/import}}',
+			/'import' block takes one block parameter, got: as \|a b\|/,
+		],
+		[
+			'{{#import "./data.json"}}x{{else}}y{{/import}}',
+			/'import' block does not support '\{\{else\}\}'/,
+		],
+		[
+			'{{#import "./main.js"}}x{{/import}}',
+			/'import' block of script '\.\/main\.js' is not supported, only templates and data can have a block/,
+		],
+	])('rejects the import block %s', async (source, error) => {
+		const root = await createFixture({
+			'index.hbs': source,
+			'data.json': '{}',
+			'main.js': '',
+		});
+		await assertRejects(compileTemplate({ root }), error);
+	});
+
 	test('returns the data of json imports', async () => {
 		const output = await render({
 			'index.hbs':

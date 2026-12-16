@@ -125,14 +125,21 @@ export async function scan(
 			assertSupportedOptions(kind, item, where);
 
 			if (item.node.type === 'BlockStatement') {
-				if (kind !== 'template') {
+				if (kind !== 'template' && kind !== 'data') {
 					throw located(
-						`'import' block of ${kind} '${item.specifier}' is not supported, only templates can have a block`,
+						`'import' block of ${kind} '${item.specifier}' is not supported, only templates and data can have a block`,
 						where,
 					);
 				}
 				if (item.node.inverse) {
 					throw located(`'import' block does not support '{{else}}'`, where);
+				}
+				const { blockParams = [] } = item.node.program;
+				if (blockParams.length > 1) {
+					throw located(
+						`'import' block takes one block parameter, got: as |${blockParams.join(' ')}|`,
+						where,
+					);
 				}
 			}
 

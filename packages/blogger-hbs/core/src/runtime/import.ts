@@ -36,8 +36,10 @@ const IMPORTABLE = new Set<MinimalChunk['type']>([
  * The `import` helper: embeds templates, renders scripts and styles as tags,
  * and returns the parsed value of json files.
  *
- * `{{#import}}` blocks are available to the imported template as
- * `{{> @partial-block}}`.
+ * A `{{#import}}` block of a template is available to the imported template
+ * as `{{> @partial-block}}`, the value given to it being the context of the
+ * block and its block parameter. A block of data has the data as its context
+ * and its block parameter.
  *
  * The compiler tags every import with the id of the chunk it resolved to.
  * Scripts and styles are bundled once but rendered wherever they are imported.
@@ -65,7 +67,14 @@ export function createImportHelper(
 
 		switch (chunk.type) {
 			case 'data':
-				return chunk.data;
+				return typeof options.fn === 'function'
+					? new Handlebars.SafeString(
+							options.fn(chunk.data, {
+								data: options.data,
+								blockParams: [chunk.data],
+							}),
+						)
+					: chunk.data;
 			case 'template':
 				return indented(
 					renderImportedTemplate(
@@ -121,7 +130,11 @@ function renderImportedTemplate(
 			// the block still sees the partial-block of the template it is written in
 			const frame = Handlebars.createFrame(blockOptions.data);
 			frame['partial-block'] = outer;
-			return block(blockContext, { ...blockOptions, data: frame });
+			return block(blockContext, {
+				...blockOptions,
+				data: frame,
+				blockParams: [blockContext],
+			});
 		};
 	}
 

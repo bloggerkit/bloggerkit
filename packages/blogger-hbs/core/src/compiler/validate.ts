@@ -114,7 +114,7 @@ function visitStatement(statement: Statement, scanner: XmlScanner): void {
 function visitBlock(block: BlockStatement, scanner: XmlScanner): void {
 	const name = block.path.original;
 
-	// rendered by the imported template, in place of `{{> @partial-block}}`
+	// rendered by the imported template in place of `{{> @partial-block}}`, or with the imported data
 	if (name === 'import') {
 		validateFragment(block.program);
 		scanner.unknown(startOf(block), describe(block));
