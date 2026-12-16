@@ -52,7 +52,8 @@
     }
   },
   "dependencies": {
-    "@lucide/icons": "^1.56.0"
+    "@lucide/icons": "^1.56.0",
+    "@blogger-hbs/internals": "workspace:^"
   },
   "peerDependencies": {
     "blogger-hbs": "workspace:^"
