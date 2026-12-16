@@ -94,6 +94,20 @@ describe('options', () => {
 		);
 	});
 
+	test('writes a quote in the color as one of the expression string', async () => {
+		const output = await render('<a>{{> simple-icons.includable}}</a>', {
+			color: 'a"b',
+		});
+		assert.include(output, `expr:fill='data:props.color ?: "a\\&quot;b"'`);
+	});
+
+	test('rejects a color that a string can not hold', () => {
+		assert.throws(
+			() => pluginSimpleIcons({ color: 'a\nb' }),
+			/^A Blogger string can not hold a line break or end with a backslash/,
+		);
+	});
+
 	test('brand colors, unless an icon is given a color', async () => {
 		const output = await render(
 			'<a>{{> simple-icons.blogger}}{{> simple-icons.includable}}</a>',

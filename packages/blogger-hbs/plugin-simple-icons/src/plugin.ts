@@ -1,6 +1,7 @@
 import {
 	createIconPlugin,
 	escapeXml,
+	expressionString,
 	type IconPluginOptions,
 } from '@blogger-hbs/internals';
 import type { CompilePlugin } from 'blogger-hbs';
@@ -53,7 +54,7 @@ export function pluginSimpleIcons(
 			icons: [...ICONS.keys()],
 			iconsUrl: 'https://simpleicons.org',
 			props: ['size', 'color', 'class'],
-			svgAttributes: `aria-hidden='true' expr:fill='data:props.color ?: "${escapeXml(color)}"' expr:height='data:props.size ?: ${size}' expr:width='data:props.size ?: ${size}' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'`,
+			svgAttributes: `aria-hidden='true' expr:fill='data:props.color ?: ${expressionString(color)}' expr:height='data:props.size ?: ${size}' expr:width='data:props.size ?: ${size}' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'`,
 			renderIcon: async (slug) => {
 				const icon = ICONS.get(slug);
 				if (icon === undefined) {
