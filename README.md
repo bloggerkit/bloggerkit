@@ -22,6 +22,10 @@ Build Blogger themes from Handlebars templates, with bundled scripts and styles.
 
 Lucide icons for blogger-hbs themes. **Experimental.**
 
+### [@blogger-hbs/plugin-simple-icons](./packages/blogger-hbs/plugin-simple-icons)
+
+Simple Icons brand icons for blogger-hbs themes. **Experimental.**
+
 ### [blogger-images](./packages/blogger-images)
 
 Utilities for detecting and transforming Blogger-hosted image URLs.

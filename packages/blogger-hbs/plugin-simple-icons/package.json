@@ -1,0 +1,67 @@
+{
+  "name": "@blogger-hbs/plugin-simple-icons",
+  "version": "0.0.0",
+  "description": "Simple Icons brand icons for blogger-hbs themes.",
+  "keywords": [
+    "blogger",
+    "blogger-theme",
+    "blogger-hbs",
+    "blogger-hbs-plugin",
+    "simple-icons"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Deo Kumar",
+    "email": "deo@fineshopdesign.com",
+    "url": "https://github.com/kumardeo"
+  },
+  "homepage": "https://github.com/bloggerkit/bloggerkit/tree/main/packages/blogger-hbs/plugin-simple-icons#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bloggerkit/bloggerkit",
+    "directory": "packages/blogger-hbs/plugin-simple-icons"
+  },
+  "bugs": {
+    "url": "https://github.com/bloggerkit/bloggerkit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "lint": "biome lint ./src",
+    "check": "biome check ./src",
+    "typecheck": "tsc --noEmit",
+    "build": "NODE_ENV=production tsdown",
+    "dev": "NODE_ENV=development tsdown --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@blogger-hbs/internals": "workspace:^",
+    "simple-icons": "^16.36.0"
+  },
+  "peerDependencies": {
+    "blogger-hbs": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "blogger-hbs": "workspace:*",
+    "tsdown": "catalog:",
+    "vitest": "catalog:"
+  }
+}
