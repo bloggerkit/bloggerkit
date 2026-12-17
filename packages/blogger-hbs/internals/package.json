@@ -1,6 +1,6 @@
 {
   "name": "@blogger-hbs/internals",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Shared code of the blogger-hbs plugins. Internal: no stable API.",
   "keywords": [
     "blogger",
