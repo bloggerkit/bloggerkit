@@ -195,7 +195,7 @@ The date type is on [values](../expressions/values.mdx), and `format` on [functi
 | `authorProfileUrl`   | string                | 1        | Same as `author.profileUrl`                                                                                              | <BloggerSource kind="observed" />   |
 | `authorAboutMe`      | string                | 1        | Same as `author.aboutMe`                                                                                                 | <BloggerSource kind="observed" />   |
 | `authorPhoto`        | map                   | 1        | The profile photo: `url`, 113 × 113, with `width` and `height`; `thumbUrl`, 50 × 50, with `thumbWidth` and `thumbHeight` | <BloggerSource kind="observed" />   |
-| `postAuthorClass`    | string                | 2        | A class that depends on the visitor, such as `pid-123456`, to show elements to the author only                           | <BloggerSource kind="observed" />   |
+| `postAuthorClass`    | string                | 2        | The class of the author, such as `pid-123456`, to show elements to the author only                                       | <BloggerSource kind="observed" />   |
 | `adminClass`         | string                | 1, 2     | The class of the old quick edit link, such as `blog-admin pid-123456`                                                    | <BloggerSource kind="deprecated" /> |
 | `editUrl`            | string                | 1        | The editor of the post, for the old quick edit pencil                                                                    | <BloggerSource kind="deprecated" /> |
 
@@ -213,7 +213,7 @@ The date type is on [values](../expressions/values.mdx), and `format` on [functi
 
 `<b:tag>` writes a link when the author has a public profile and a plain `<span>` otherwise, with the same content. See [dynamic tags](../tags/dynamic-tags.mdx).
 
-Google lists `editUrl` without a warning. In practice the quick edit link stopped working with the 2020 dashboard. A link to the editor can be built from `data:blog.bloggerUrl`, see [data:blog](./blog.mdx#datablogsharingplatforms), and Blogger shows elements with the class `blog-admin` only to the owners once its admin stylesheet is loaded.
+Google lists `editUrl` without a warning. In practice the quick edit link stopped working with the 2020 dashboard. A link to the editor can be built from `data:blog.bloggerUrl`, see [data:blog](./blog.mdx#datablogsharingplatforms). To show it only to the admins and the author, see [Admin controls](../guides/admin-controls.mdx).
 
 ## Labels and location
 

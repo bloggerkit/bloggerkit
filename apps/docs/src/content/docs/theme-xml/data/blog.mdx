@@ -391,7 +391,7 @@ A `target` completes the share URL of a post, `data:post.shareUrl`, which does n
 
 </CodeTabs>
 
-Other links can be built from `bloggerUrl` in the same spirit. The editor of a post, for a link only the owner will use: <BloggerSource kind="observed" />
+Other links can be built from `bloggerUrl` in the same spirit. The editor of a post, for a link [shown only to the admins and the author](../guides/admin-controls.mdx): <BloggerSource kind="observed" />
 
 ```xml
 <a class='edit-post' expr:href='path(data:blog.bloggerUrl, ("blog/post/edit/" + data:blog.blogId + "/" + data:post.id))' rel='nofollow'>Edit</a>
