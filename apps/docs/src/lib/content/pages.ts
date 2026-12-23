@@ -7,8 +7,10 @@ export type Page = CollectionEntry<'docs'>;
 let pages: Promise<Map<string, Page>> | undefined;
 
 /**
- * Pages by slug, loaded once per build. Throws if a page is in no sidebar (its `meta.ts` neither lists it nor has
- * `...`), since nothing would link to it.
+ * Loads the pages, once per build.
+ *
+ * @returns The pages by slug.
+ * @throws If a page is in no sidebar (its `meta.ts` neither lists it nor has `...`), since nothing would link to it.
  */
 export function getPages(): Promise<Map<string, Page>> {
 	pages ??= getCollection('docs').then((entries) => {
@@ -27,7 +29,7 @@ export function getPages(): Promise<Map<string, Page>> {
 
 let titleCounts: Promise<Map<string, number>> | undefined;
 
-/** True when several pages share a title (e.g. `Comments`), so callers can add the folder name. */
+/** Whether several pages have this title, e.g. `Comments`. */
 export async function isTitleShared(title: string): Promise<boolean> {
 	titleCounts ??= getPages().then((all) => {
 		const counts = new Map<string, number>();
@@ -39,7 +41,11 @@ export async function isTitleShared(title: string): Promise<boolean> {
 	return ((await titleCounts).get(title) ?? 0) > 1;
 }
 
-/** Latest `updated` (else `published`) date among these pages. */
+/**
+ * The latest `updated` (else `published`) date among pages.
+ *
+ * @returns The date, or `undefined` when no slug is a page.
+ */
 export async function getLatestUpdate(
 	slugs: Iterable<string>,
 ): Promise<Date | undefined> {

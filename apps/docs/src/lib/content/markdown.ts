@@ -1,15 +1,17 @@
 const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 const NOTATION = /\[!code [^\]]+\]/;
 const CODE_TABS = /^\s*<\/?CodeTabs\b[^>]*>\s*$/;
-// A trailing comment holding only `[!code …]` notations, in any comment syntax
+/** A trailing comment holding only `[!code …]` notations, in any comment syntax. */
 const NOTATION_COMMENT =
 	/\s*(?:\/\/|#|--|<!--|\/\*|\{\/\*)\s*(?:\[!code [^\]]+\]\s*)+(?:-->|\*\/\}?)?\s*$/;
 
 type Line = { text: string; kind: 'text' | 'open' | 'code' | 'close' };
 
 /**
- * As in CommonMark, a fence closes only on a line of the same character, at least as long, with nothing after it.
- * So a fence shown inside a longer one stays code.
+ * Splits Markdown into lines, each marked as text, code or a code fence.
+ *
+ * As in CommonMark, a fence closes only on a line of the same character, at least as long, with nothing after it. So a
+ * fence shown inside a longer one stays code.
  */
 export function* readLines(markdown: string): Generator<Line> {
 	let fence: string | undefined;
@@ -40,7 +42,11 @@ export function countCodeBlocks(markdown: string): number {
 	return [...readLines(markdown)].filter((line) => line.kind === 'open').length;
 }
 
-/** Returns `undefined` when the line held only a notation. */
+/**
+ * Removes the `[!code …]` notations from a line of code.
+ *
+ * @returns The line, or `undefined` when it held only a notation.
+ */
 function removeLineNotations(line: string): string | undefined {
 	if (!NOTATION.test(line)) {
 		return line;
@@ -52,8 +58,8 @@ function removeLineNotations(line: string): string | undefined {
 }
 
 /**
- * Prepares page Markdown for the `.md` versions of the pages. Removes `[!code …]` notations from code, unescapes
- * `[\!code`, and unwraps `<CodeTabs>` so its code blocks read one after another.
+ * Removes what only the HTML pages need from page Markdown: drops `[!code …]` notations from code, unescapes `[\!code`,
+ * and unwraps `<CodeTabs>` so its code blocks read one after another.
  */
 export function removeNotations(markdown: string): string {
 	const out: string[] = [];

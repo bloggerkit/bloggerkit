@@ -3,17 +3,28 @@ import { join, sep } from 'node:path';
 import { docsRoute, fileToSlug, getPageUrl } from '../lib/routes';
 import { contentRoot } from './content-root';
 
-// Matches `2026-10-26`, `2026-10-26T14:30:00+05:30` or `2026-10-26 14:30:00`, optionally quoted
+/**
+ * The source of a pattern for a frontmatter date, optionally quoted.
+ *
+ * @example
+ * - `2026-10-26`
+ * - `2026-10-26T14:30:00+05:30`
+ * - `2026-10-26 14:30:00`
+ */
 const DATE =
 	'[\'"]?(\\d{4}-\\d{2}-\\d{2}(?:[Tt ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?\\s*(?:Z|[+-]\\d{1,2}(?::?\\d{2})?)?)?)';
 const UPDATED = new RegExp(`^updated:\\s*${DATE}`, 'm');
 const PUBLISHED = new RegExp(`^published:\\s*${DATE}`, 'm');
 
 const PAGE = /\.mdx?$/;
-// The `---` block at the very top of the file, so code examples in the page are never read as frontmatter
+/** The `---` block at the very top of a file, so code examples in the page are never read as frontmatter. */
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 
-/** Like the frontmatter parser, a time without a zone is UTC. */
+/**
+ * Parses a date as the frontmatter parser does.
+ *
+ * @param value A day, or a day and time. A time without a zone is UTC.
+ */
 function parseDate(value: string): Date {
 	const [, day, time] = /^(\S+?)(?:[Tt ](.*))?$/.exec(value.trim()) ?? [];
 	if (!time) {
@@ -25,8 +36,12 @@ function parseDate(value: string): Date {
 }
 
 /**
- * Sitemap `lastmod` per URL. A page uses its `updated` (else `published`) date; folders, `/docs` and `/` use the
- * latest date below them. Reads the files directly, since `astro.config.ts` can't use the content collection.
+ * The last change of every URL: a page's `updated` (else `published`) date, and for folders, `/docs` and `/` the latest
+ * date below them.
+ *
+ * Reads the files directly, so it works before the content collection is available.
+ *
+ * @returns The dates by URL path.
  */
 export async function getLastModified(): Promise<Map<string, Date>> {
 	const dates = new Map<string, Date>();

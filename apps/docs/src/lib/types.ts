@@ -14,11 +14,11 @@ export interface PageAuthor {
 	github?: string;
 }
 
-/** An author from `getPageAuthors`. `name` falls back to the GitHub username, `url` to the GitHub profile. */
+/** A {@link PageAuthor} with its missing fields filled in: the name from the GitHub username, the URL from the profile. */
 export interface Author {
 	name: string;
 	url?: string;
-	/** For the photo. */
+	/** The GitHub username. */
 	github?: string;
 }
 

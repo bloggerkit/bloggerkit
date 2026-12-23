@@ -148,7 +148,12 @@ const sections = getSections();
 	import { onPage } from '@/scripts/page';
 	import { cleanUrl, loadPagefind } from '@/scripts/pagefind';
 
-	// Turns the missing path into a search query: `/docs/theme-xml/tag/loop.html` → `theme xml tag loop`
+	/**
+	 * Turns a path into a search query.
+	 *
+	 * @example
+	 * `/docs/theme-xml/tag/loop.html` → `theme xml tag loop`
+	 */
 	const words = (path: string) =>
 		decodeURIComponent(path)
 			.replace(/\.html?$/, '')
@@ -161,7 +166,7 @@ const sections = getSections();
 		return Promise.all(results.slice(0, 3).map((result) => result.data()));
 	}
 
-	// Replaces the placeholders in one go (with results or the "none" note), so the list keeps its height
+	/** Replaces the placeholders in one go (with results or the "none" note), so the list keeps its height. */
 	async function suggest(query: string, signal: AbortSignal) {
 		const section = document.querySelector<HTMLElement>('[data-suggestions]');
 		const list = document.querySelector('[data-suggestion-list]');

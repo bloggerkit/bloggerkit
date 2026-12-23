@@ -1,7 +1,5 @@
-/**
- * Search dialog logic for `Search.astro`.
- * Set up only once, because the header and its dialog persist across page swaps.
- */
+/** @file The search dialog. Set up only once, because the header and its dialog persist across page swaps. */
+
 import type { SectionTopics } from '../lib/content/sections';
 import { setupMenu } from './menu';
 import {
@@ -114,7 +112,7 @@ interface Elements {
 	list: HTMLUListElement | null;
 }
 
-/** Sets up the dialog and every `[data-open-search]` trigger. Call once. */
+/** Sets up the search dialog and every `[data-open-search]` trigger. Call it once. */
 export function setupSearch(dialog: HTMLDialogElement): void {
 	const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
 	const topics = dialog.querySelector<HTMLElement>('[data-search-topics]');
@@ -185,14 +183,14 @@ function wire({
 		setupMenu(picker, new AbortController().signal);
 	}
 
-	// Fade the edge of the topic row that has more chips beyond it
+	/** Fades the edge of the topic row that has more chips beyond it. */
 	function updateFade() {
 		const end = topics.scrollWidth - topics.clientWidth - topics.scrollLeft;
 		topics.toggleAttribute('data-fade-start', topics.scrollLeft > 1);
 		topics.toggleAttribute('data-fade-end', end > 1);
 	}
 
-	// Topic chips show only for the chosen section (or the only one), so same-named topics never mix
+	/** Shows the topic chips of the chosen section (or the only one), so same-named topics never mix. */
 	function syncChips() {
 		const showTopicsOf = sectionCount > 1 ? section : catalog[0]?.name;
 		const shown = chips.filter(
@@ -244,7 +242,7 @@ function wire({
 		...(list?.querySelectorAll<HTMLAnchorElement>('[role="option"]') ?? []),
 	];
 
-	// Leaving the results state clears the list and the active option
+	/** Switches what the dialog shows. Leaving the results clears the list and the active option. */
 	function show(state: 'empty' | 'status' | 'results', message = '') {
 		empty?.classList.toggle('hidden', state !== 'empty');
 		status?.classList.toggle('hidden', state !== 'status');
@@ -261,7 +259,11 @@ function wire({
 		}
 	}
 
-	/** Wraps around at both ends and updates `aria-activedescendant`. */
+	/**
+	 * Makes a result the active option, for `aria-activedescendant` too.
+	 *
+	 * @param index The result's position. Wraps around at both ends.
+	 */
 	function select(index: number, scroll = true) {
 		const all = options();
 		active = all.length === 0 ? -1 : (index + all.length) % all.length;

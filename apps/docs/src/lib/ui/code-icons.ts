@@ -2,7 +2,11 @@ import type { SimpleIcon } from 'simple-icons';
 import * as simpleIcons from 'simple-icons';
 import { type IconName, isIconName } from './lucide';
 
-/** By slug (`blogger`, `html5`, …), see https://simpleicons.org. */
+/**
+ * The Simple Icons by slug, e.g. `blogger` or `html5`.
+ *
+ * @see https://simpleicons.org
+ */
 const brands = new Map<string, SimpleIcon>(
 	Object.values(simpleIcons).map((icon) => [icon.slug, icon]),
 );
@@ -20,7 +24,7 @@ const languages = new Map<string, string>([
 	['mdx', 'mdx'],
 ]);
 
-/** For languages without a brand logo that reads well at small sizes (XML's doesn't). */
+/** The icons of languages without a brand logo that reads well at small sizes. */
 const plainIcons = new Map<string, IconName>([
 	['xml', 'CodeXml'],
 	['plaintext', 'FileText'],
@@ -34,8 +38,10 @@ type CodeIcon =
 	| { kind: 'lucide'; name: IconName };
 
 /**
- * An explicit `icon="…"` (Simple Icons slug or Lucide name) wins, else the language's icon, else `FileCode`.
- * Throws on an unknown explicit name.
+ * The icon of a code block: the named one, else the language's, else a generic code file.
+ *
+ * @param name A Simple Icons slug or a Lucide icon name.
+ * @throws If no icon has this name.
  */
 export function getCodeIcon(language: string, name?: string): CodeIcon {
 	if (name) {

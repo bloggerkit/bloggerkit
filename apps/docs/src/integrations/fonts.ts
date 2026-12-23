@@ -64,9 +64,10 @@ async function readFaces(family: FontsourceFamily) {
 }
 
 /**
- * An Astro font family from an installed Fontsource package, so nothing downloads at build time. It uses the
- * weight-only files, which are smaller than what `fontProviders.fontsource()` serves. The CSS is read when Astro
- * resolves the font, not when the config loads.
+ * An Astro font family from an installed Fontsource package, so nothing downloads at build time.
+ *
+ * It uses the weight-only files, which are smaller than what `fontProviders.fontsource()` serves. The CSS is read when
+ * Astro resolves the font, not when the config loads.
  */
 export function fontsource(family: FontsourceFamily): FontFamily {
 	return {

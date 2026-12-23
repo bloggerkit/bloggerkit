@@ -1,7 +1,4 @@
-/**
- * Accessible tabs for `<Tabs>` and `<CodeTabs>`. Arrow keys, Home and End move between tabs. Groups sharing a
- * `syncKey` select the same label everywhere, across pages (persisted in `localStorage`).
- */
+/** The parts and settings of a tab group. */
 interface TabsOptions {
 	/** The `role="tablist"` element; its children are replaced with one button per panel. */
 	list: HTMLElement;
@@ -10,6 +7,7 @@ interface TabsOptions {
 	labels: string[];
 	/** Prefix for generated tab ids, and for panel ids when a panel has none. */
 	baseId: string;
+	/** Groups with the same key select the same label everywhere, across pages (persisted in `localStorage`). */
 	syncKey?: string;
 	/** Style the selected tab with `aria-selected`. */
 	tabClass: string;
@@ -24,7 +22,10 @@ interface TabsOptions {
 const syncEvent = 'tabs:sync';
 const storageKey = (key: string) => `tabs:${key}`;
 
-/** Builds the tab buttons for `panels` and selects the stored (synced) tab, or the first. */
+/**
+ * Sets up accessible tabs, with arrow keys, Home and End. Builds a button per panel and selects the stored (synced) tab,
+ * or the first.
+ */
 export function setupTabs({
 	list,
 	panels,

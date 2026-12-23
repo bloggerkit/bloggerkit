@@ -306,8 +306,12 @@ const swap =
 	import { onPage } from '@/scripts/page';
 
 	/**
-	 * Copies the Markdown at `url`. Safari needs the clipboard write to start during the click, so a still-loading
-	 * promise goes into a `ClipboardItem`. Browsers that reject a promise there fall back to `writeText`.
+	 * Copies the Markdown at a URL.
+	 *
+	 * Safari needs the clipboard write to start during the click, so a still-loading promise goes into a
+	 * `ClipboardItem`. Browsers that reject a promise there fall back to `writeText`.
+	 *
+	 * @throws If the fetch or the clipboard write fails.
 	 */
 	async function copyMarkdown(url: string): Promise<void> {
 		const text = fetch(url).then((response) => {
@@ -336,8 +340,10 @@ const swap =
 	}
 
 	/**
-	 * Shows on `button` whether it worked, a check or a cross, for a moment, and says `message` or "Copy failed" in
-	 * the live region `status`. Showing it again keeps it longer.
+	 * Shows on a button whether it worked, a check or a cross, for a moment. Showing it again keeps it longer.
+	 *
+	 * @param status The live region that says the result.
+	 * @param message Said on success, "Copy failed" otherwise.
 	 */
 	function showResult(
 		button: HTMLButtonElement,
@@ -363,8 +369,10 @@ const swap =
 	}
 
 	/**
-	 * Puts each menu in `row` under its button, moved back as far as needed to stay inside the row, so it never
-	 * reaches past the content (and makes the page scroll sideways) where the column is narrow.
+	 * Puts each menu under its button, moved back as far as needed to stay inside the row, so it never reaches past the
+	 * content (and makes the page scroll sideways) where the column is narrow.
+	 *
+	 * @param row Holds the buttons and their menus.
 	 */
 	function placeMenus(row: HTMLElement): void {
 		const { left, width } = row.getBoundingClientRect();

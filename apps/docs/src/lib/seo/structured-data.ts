@@ -30,13 +30,13 @@ interface Options {
 	prerequisites?: PageLink[];
 	/** Pages a listing shows (`/docs`, folder overviews). */
 	items?: Pick<NavLink, 'name' | 'url'>[];
-	/** Resolved with `getPageAuthors`; the site author must be the `author` object itself. */
+	/** The site author must be the {@link author} object itself. */
 	authors?: Author[];
 }
 
 /**
- * A plain `Thing` on purpose. As a `WebApplication`, search engines treat it as an app sold by this site and expect
- * a price and rating.
+ * Blogger as a plain `Thing`. As a `WebApplication`, search engines treat it as an app sold by this site and expect a
+ * price and rating.
  */
 const blogger = {
 	'@type': 'Thing',
@@ -45,12 +45,19 @@ const blogger = {
 	sameAs: ['https://en.wikipedia.org/wiki/Blogger_(service)'],
 };
 
-/** Search engines expect a time and zone. A plain day becomes midnight UTC: `2026-10-26T00:00:00Z`. */
+/**
+ * A date with a time and zone, as search engines expect.
+ *
+ * @example
+ * `2026-10-26` → `2026-10-26T00:00:00Z`
+ */
 const day = (date: Date) => date.toISOString().replace('.000Z', 'Z');
 
 /**
- * JSON-LD for the site, author and publisher, plus the page and its breadcrumbs when `describePage` is set.
- * Safe to put inside a `<script>`.
+ * Builds the JSON-LD of a page: the site, author and publisher, plus the page and its breadcrumbs when `describePage` is
+ * set.
+ *
+ * @returns JSON that is safe to put inside a `<script>`.
  */
 export function buildStructuredData({
 	site,

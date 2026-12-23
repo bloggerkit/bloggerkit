@@ -16,8 +16,10 @@ const ICON = /(?:^|\s)icon=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/;
 const LINE_NUMBERS = /(?:^|\s)(?:lineNumbers|showLineNumbers)=(\d+)(?=\s|$)/;
 const NO_LINE_NUMBERS = /(?:^|\s)noLineNumbers(?=\s|$)/;
 const WRAP = /(?:^|\s)wrap(?=\s|$)/;
-// Whitespace before a `[!code …]` comment. Shiki removes the comment but not the space before it,
-// which would leave a trailing space in the shown and copied line
+/**
+ * Whitespace before a `[!code …]` comment. Shiki removes the comment but not the space before it, which would leave a
+ * trailing space in the shown and copied line.
+ */
 const NOTATION_SPACES =
 	/[ \t]+(?=(?:\/\/|#|--|<!--|\/\*|\{\/\*)\s*\[!code [^\]]+\])/g;
 
@@ -29,7 +31,7 @@ interface BlockOptions {
 	wrap: boolean;
 }
 
-// Where `codeMeta` keeps the parsed options on `this.meta` between its two hooks
+/** The key of the parsed options on `this.meta`, kept between the two hooks of a transformer. */
 const blockOptions = Symbol('code-block-options');
 
 /**
@@ -56,8 +58,10 @@ const codeBlockClass: ShikiTransformer = {
 };
 
 /**
- * Reads the fence options and puts them on `<pre>` as `data-*` attributes for `Pre.astro`. `title` and `icon` are
- * removed from the meta first, so a `/` or `{` inside them isn't read as a word or line highlight.
+ * Reads the fence options and puts them on `<pre>` as `data-*` attributes.
+ *
+ * `title` and `icon` are removed from the meta first, so a `/` or `{` inside them isn't read as a word or line
+ * highlight.
  */
 const codeMeta: ShikiTransformer = {
 	name: 'code-meta',

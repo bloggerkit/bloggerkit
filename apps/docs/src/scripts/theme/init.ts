@@ -1,5 +1,5 @@
-// Sets the theme before first paint. BaseLayout inlines this script in <head>.
-// It runs only once, so the swap listener below themes later pages
+/** @file Sets the theme before first paint. Runs only once, so a swap listener themes later pages. */
+
 import { applyTheme, readChoice, resolveTheme } from './state';
 
 applyTheme(document, resolveTheme(readChoice()));

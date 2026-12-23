@@ -29,7 +29,7 @@ const { syncKey, label } = Astro.props;
 	import { onPage } from '@/scripts/page';
 	import { setupTabs } from '@/scripts/tabs';
 
-	// Fade the tab list edges where tabs overflow
+	/** Fades the edges of the tab list where tabs overflow. */
 	function fadeEdges(list: HTMLElement) {
 		const start = list.scrollLeft > 1;
 		const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;

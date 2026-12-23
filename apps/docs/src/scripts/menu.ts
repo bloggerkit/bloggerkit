@@ -1,7 +1,8 @@
 /**
- * Classes for a dropdown panel inside a `group/menu`. It fades in while the group has `data-open`.
+ * Classes for a dropdown panel inside a `group/menu`. It fades in while the group has `data-open`. Add the transform
+ * origin, e.g. `origin-top-right`.
+ *
  * `visibility` changes at once on open, so items can take focus, and only after the fade on close.
- * Callers add the transform origin, e.g. `origin-top-right`.
  */
 export const menuPanel =
 	'invisible absolute top-[calc(100%+0.375rem)] z-30 flex -translate-y-1 scale-95 flex-col gap-0.5 rounded-xl border border-border bg-popover p-1 opacity-0 shadow-xl shadow-black/10 transition-[opacity,scale,translate,visibility] duration-150 ease-out group-data-open/menu:visible group-data-open/menu:transition-[opacity,scale,translate] group-data-open/menu:translate-y-0 group-data-open/menu:scale-100 group-data-open/menu:opacity-100 motion-reduce:transition-none dark:shadow-black/40';
@@ -10,9 +11,12 @@ export const menuItem =
 	'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-sm text-foreground no-underline outline-none transition-colors hover:bg-accent focus-visible:bg-accent';
 
 /**
- * Sets up a dropdown menu. `root` needs a `[data-menu-button]` and a `[data-menu]` with `menuitem` items.
- * Handles arrow keys, Home, End, Escape, Tab and outside clicks. Listeners are removed when `signal` aborts.
- * Returns `open`, `close` and `isOpen` for menus that also open another way, such as on hover.
+ * Sets up a dropdown menu, with arrow keys, Home, End, Escape, Tab and outside clicks.
+ *
+ * @param root Holds a `[data-menu-button]` and a `[data-menu]` with `menuitem` items.
+ * @param signal Removes the listeners when aborted.
+ * @returns Functions to open and close the menu, and to tell whether it is open.
+ * @throws If the button or the menu is missing.
  */
 export function setupMenu(root: HTMLElement, signal: AbortSignal) {
 	const button = root.querySelector<HTMLButtonElement>('[data-menu-button]');

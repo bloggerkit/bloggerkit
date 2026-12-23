@@ -3,8 +3,8 @@ import { resources } from '@/lib/routes';
 import { site } from '@/lib/site';
 
 /**
- * Leaves out ARD's `Agentmap:` directive on purpose, because Lighthouse flags it as unknown.
- * Agents find `ard.json` through its `<link>` and well-known path instead.
+ * Leaves out ARD's `Agentmap:` directive on purpose, because Lighthouse flags it as unknown. Agents find the manifest
+ * through its `<link>` and well-known path instead.
  */
 export const GET: APIRoute = () =>
 	new Response(

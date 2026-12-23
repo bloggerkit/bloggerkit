@@ -1,6 +1,6 @@
 /**
- * Moves the header's section tabs that don't fit into the "More" menu: other sections from the end first, then
- * "All docs", never the current section. Used by `SectionTabs.astro`.
+ * Moves the section tabs that don't fit into the "More" menu: other sections from the end first, then "All docs", never
+ * the current section.
  */
 export function fitSectionTabs(nav: HTMLElement): void {
 	const row = nav.querySelector<HTMLElement>('[data-tabs-row]');

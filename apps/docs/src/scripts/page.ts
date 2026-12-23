@@ -1,6 +1,8 @@
 /**
- * Runs `setup` on the first page and on every page the client router swaps in.
- * Listeners added with `signal` are removed on the next navigation, so they don't pile up.
+ * Runs code on the first page and on every page the client router swaps in.
+ *
+ * @param setup Called for each page with a signal that aborts on the next navigation. Add listeners with it, so they
+ * don't pile up.
  */
 export function onPage(setup: (signal: AbortSignal) => void) {
 	let controller: AbortController | undefined;

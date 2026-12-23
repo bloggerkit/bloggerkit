@@ -20,16 +20,30 @@ import { licenseNote } from './license-note';
 
 const absolute = (path: string) => new URL(path, site).href;
 
-// The URL of `[text](./loops.mdx#ranges "title")` or `[label]: <../tags/loops.mdx>`, as written in the page sources.
-// A title after the URL is kept as it is.
+/**
+ * The URL of a link to a page file, as written in the page sources. A title after the URL is kept as it is.
+ *
+ * @example
+ * - `[text](./loops.mdx#ranges "title")`
+ * - `[label]: <../tags/loops.mdx>`
+ */
 const PAGE_LINK =
 	/(\]\(\s*|^\s*\[[^\]]+\]:\s*)(<?)(\.{1,2}\/[^\s<>()#?]*?\.mdx?)(#[^\s<>()]*)?(>?)/g;
-// `[text](#heading)`, a link to a heading of the same page
+/**
+ * A link to a heading of the same page.
+ *
+ * @example
+ * `[text](#heading)`
+ */
 const SELF_LINK = /(\]\(\s*|^\s*\[[^\]]+\]:\s*)(<?)(#[^\s<>()]+)(>?)/g;
-// A run of backticks up to the next run of the same length, as in CommonMark
+/** A run of backticks up to the next run of the same length, as in CommonMark. */
 const CODE_SPAN = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g;
 
-/** Applies `edit` to the parts of a line outside inline code. */
+/**
+ * Edits the parts of a line outside inline code.
+ *
+ * @param edit Called with each part, returns its replacement.
+ */
 function outsideCode(line: string, edit: (text: string) => string): string {
 	let out = '';
 	let last = 0;
@@ -42,8 +56,11 @@ function outsideCode(line: string, edit: (text: string) => string): string {
 
 /**
  * Turns the links between page files into absolute URLs of their Markdown, so they work wherever the Markdown is read.
- * With `absoluteAnchors`, links to headings of the same page (`#heading`) too, for a file of many pages where they
- * would be ambiguous. Code blocks and inline code are left as they are. Throws if a link to a page file is left over.
+ * Code blocks and inline code are left as they are.
+ *
+ * @param absoluteAnchors Also resolve links to headings of the same page (`#heading`), which are ambiguous in a file of
+ * many pages.
+ * @throws If a link to a page file is left over.
  */
 function resolveLinks(
 	markdown: string,
@@ -101,7 +118,12 @@ function resolveLinks(
 	return out.join('\n');
 }
 
-/** `Read first: [Title](url), …` for the page's `prerequisites`, as in its HTML header. Shared titles get their folder. */
+/**
+ * The pages to read first, as a line of links. Pages that share a title get their folder's name.
+ *
+ * @example
+ * `Read first: [Title](url), …`
+ */
 async function renderPrerequisites(page: Page, pages: Map<string, Page>) {
 	const links = await Promise.all(
 		(page.data.prerequisites ?? []).map(async (slug) => {
@@ -121,8 +143,11 @@ async function renderPrerequisites(page: Page, pages: Map<string, Page>) {
 }
 
 /**
- * A page as Markdown: its title, description, URL and the pages to read first, then its content with absolute links
- * and without code notations. `inFullFile` also makes `#heading` links absolute, for `llms-full.txt`.
+ * A page as Markdown: its title, description, URL and the pages to read first, then its content with absolute links and
+ * without code notations.
+ *
+ * @param pages All pages by slug.
+ * @param options `inFullFile` also makes `#heading` links absolute, since they are ambiguous in a file of many pages.
  */
 export async function renderPage(
 	page: Page,
@@ -141,7 +166,12 @@ ${resolveLinks(removeNotations(page.body ?? ''), page, inFullFile).trim()}
 `;
 }
 
-/** `- [Title](markdown URL): description` for every page under a node, in sidebar order. */
+/**
+ * A list item for every page under a node, in sidebar order.
+ *
+ * @example
+ * `- [Title](markdown URL): description`
+ */
 function listPages(node: TreeNode, pages: Map<string, Page>): string[] {
 	if (node.type === 'page') {
 		const page = pages.get(node.slug);
@@ -188,7 +218,11 @@ const sourceNote = [...BLOGGER_SOURCES.values()]
 	.map((source) => `${source.label} (${source.title})`)
 	.join('; ');
 
-/** `/llms.txt`, in the format of https://llmstxt.org: one `##` list of pages per topic, linking their Markdown. */
+/**
+ * The `llms.txt` index: one `##` list of pages per topic, linking their Markdown.
+ *
+ * @see https://llmstxt.org
+ */
 export async function renderIndex(): Promise<string> {
 	const pages = await getPages();
 	const sections = getSections().flatMap((section) =>
@@ -210,7 +244,7 @@ ${sections.join('\n\n')}
 `;
 }
 
-/** `/llms-full.txt`: a header, then the Markdown of every page in `llms.txt` order. */
+/** The `llms-full.txt` file: a header, then the Markdown of every page in the order of `llms.txt`. */
 export async function renderFull(): Promise<string> {
 	const pages = await getPages();
 	const slugs = getSections().flatMap((section) => listSlugs(section.folder));
@@ -229,7 +263,7 @@ The index of these pages is [llms.txt](${absolute(resources.llms)}). ${licenseNo
 ${body.join('\n')}`;
 }
 
-/** Page slugs of a section: its own pages first, then each topic, as `renderSection` lists them. */
+/** The page slugs of a section: its own pages first, then each topic. */
 function listSlugs(folder: Folder): string[] {
 	const slugs = (node: TreeNode): string[] =>
 		node.type === 'page'

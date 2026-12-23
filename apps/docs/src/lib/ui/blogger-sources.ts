@@ -2,7 +2,7 @@ import { badgeTones } from './badges';
 
 export type BloggerSourceKind = 'official' | 'observed' | 'deprecated';
 
-/** Where a fact about Blogger comes from, shown by `<BloggerSource>`. */
+/** Where a fact about Blogger comes from. */
 export const BLOGGER_SOURCES = new Map<
 	BloggerSourceKind,
 	{ label: string; title: string; class: string }

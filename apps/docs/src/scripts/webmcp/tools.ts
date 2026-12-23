@@ -1,7 +1,8 @@
 /**
- * WebMCP tools for in-browser AI agents, one per name in `src/lib/agents/webmcp.ts`.
- * The `satisfies` below makes a missing or unknown tool a type error.
+ * @file The WebMCP tools for in-browser AI agents, one per {@link WebMcpToolName}. The `satisfies` below makes a missing or
+ * unknown tool a type error.
  */
+
 import { navigate } from 'astro:transitions/client';
 import type { ModelContextTool, WebMcpToolName } from '../../lib/agents/webmcp';
 import type { SectionTopics } from '../../lib/content/sections';

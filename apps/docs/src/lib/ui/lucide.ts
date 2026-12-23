@@ -1,9 +1,13 @@
 import type { icons } from '@lucide/astro';
 
-/** E.g. `FileCode`, see https://lucide.dev/icons. */
+/**
+ * The name of a Lucide icon, e.g. `FileCode`.
+ *
+ * @see https://lucide.dev/icons
+ */
 export type IconName = keyof typeof icons;
 
-/** As stored in each icon module of `@lucide/astro`. */
+/** An icon as stored in its `@lucide/astro` module. */
 interface LucideIconData {
 	/** Kebab-case, e.g. `file-code`, used in the `lucide-*` classes. */
 	name: string;
@@ -15,8 +19,10 @@ interface LucideIconData {
 	node: [string, Record<string, string>][];
 }
 
-// Read icons from the package files as text instead of importing them. Importing anything from `@lucide/astro`
-// loads all ~1,900 icon modules, which added seconds to every build. Each file loads only when needed
+/**
+ * The icon files as text, each loaded only when needed. Importing anything from `@lucide/astro` instead loads all
+ * ~1,900 icon modules, which added seconds to every build.
+ */
 const iconSources = import.meta.glob<string>(
 	'/node_modules/@lucide/astro/src/icons/*.ts',
 	{ query: '?raw', import: 'default' },
@@ -25,12 +31,20 @@ const iconSource = (file: string) =>
 	iconSources[`/node_modules/@lucide/astro/src/icons/${file}.ts`]?.();
 const ICON_DATA = /^const iconData: LucideIconData = (\{.*\});$/m;
 
-// `FileCode` → `file-code`, from the package's `icons/index.ts`. Read at module load (top-level `await`) so
-// `isIconName()` stays synchronous for the content schema
+/**
+ * The package's list of icons and their files. Read at module load (top-level `await`), so checking a name stays
+ * synchronous.
+ */
 const iconIndex = await iconSource('index');
 if (iconIndex === undefined) {
 	throw new Error('Could not find the Lucide icon index in @lucide/astro');
 }
+/**
+ * The file name of each icon.
+ *
+ * @example
+ * `FileCode` → `file-code`
+ */
 const iconFiles = new Map(
 	[
 		...iconIndex.matchAll(
@@ -53,7 +67,11 @@ async function readIcon(name: string, file: string): Promise<LucideIconData> {
 	return JSON.parse(json) as LucideIconData;
 }
 
-/** Returns `undefined` for an unknown name. Each icon file is read once. */
+/**
+ * Reads an icon. Each file is read once.
+ *
+ * @returns The icon, or `undefined` for an unknown name.
+ */
 export function findLucideIcon(
 	name: string,
 ): Promise<LucideIconData | undefined> {

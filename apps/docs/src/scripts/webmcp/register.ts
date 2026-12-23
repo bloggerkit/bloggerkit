@@ -1,4 +1,9 @@
-/** Registers the WebMCP tools if the browser supports it. Spec: https://webmachinelearning.github.io/webmcp/ */
+/**
+ * @file Registers the WebMCP tools if the browser supports it.
+ *
+ * @see https://webmachinelearning.github.io/webmcp/
+ */
+
 import { type ModelContext, webMcpToolNames } from '../../lib/agents/webmcp';
 import { tools } from './tools';
 

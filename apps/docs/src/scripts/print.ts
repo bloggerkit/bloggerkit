@@ -1,8 +1,9 @@
 /**
- * Dates the print footer and opens closed accordions for browsers without `::details-content`, then closes them after.
- * The rest of print is CSS in `src/styles/print.css`, which still holds when Chrome redraws the preview after
- * `afterprint`. Runs once, because the window keeps its listeners across page swaps.
+ * @file Dates the print footer and opens closed accordions for browsers without `::details-content`, then closes them
+ * after. The rest of print is CSS, which still holds when Chrome redraws the preview after `afterprint`. Runs once,
+ * because the window keeps its listeners across page swaps.
  */
+
 let opened: HTMLDetailsElement[] = [];
 
 addEventListener('beforeprint', () => {

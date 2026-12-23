@@ -12,8 +12,12 @@ const githubUsername = z
 	});
 
 /**
- * A GitHub username, or `{ name?, github?, url? }` with a name, a username or both. The username gives the photo.
- * It also stands in for a missing name, and its profile for a missing `url`.
+ * A GitHub username, or an object with a name, a username or both. The username gives the photo, and stands in for a
+ * missing name and URL.
+ *
+ * @example
+ * - `octocat`
+ * - `{ name: 'Mona', github: 'octocat', url: 'https://example.com' }`
  */
 const pageAuthor = z.union(
 	[
@@ -34,7 +38,11 @@ const pageAuthor = z.union(
 	},
 );
 
-/** Invalid or future dates fail the build, so search engines never see an impossible date. */
+/**
+ * A date that fails the build when it is invalid or in the future.
+ *
+ * @param field The frontmatter field, named in the error.
+ */
 const pageDate = (field: string) =>
 	z.coerce
 		.date({ error: `\`${field}\` must be a date: \`${field}: 2026-10-26\`` })
@@ -60,7 +68,7 @@ export const collections = {
 							'`description` is longer than 160 characters, search engines cut it',
 					})
 					.optional(),
-				/** Lucide icon name for the sidebar, e.g. `Info`. */
+				/** A Lucide icon name, e.g. `Info`. */
 				icon: z
 					.custom<IconName>(
 						(name) => typeof name === 'string' && isIconName(name),
@@ -70,14 +78,11 @@ export const collections = {
 				level: z.enum(levelNames).optional(),
 				/** Slugs of pages to read first, e.g. `theme-xml/tags/loops`. */
 				prerequisites: z.array(z.string()).optional(),
-				/** Becomes `datePublished` in the structured data. */
+				/** The day the page goes live. */
 				published: pageDate('published'),
-				/**
-				 * Set when facts or examples change, not for typo fixes. Used for `dateModified` and the sitemap
-				 * `lastmod`, which fall back to `published`.
-				 */
+				/** The day the facts or examples last changed. Not set for typo fixes. */
 				updated: pageDate('updated').optional(),
-				/** Defaults to the site author in `site.ts`. */
+				/** Defaults to the site author. */
 				authors: z.array(pageAuthor).min(1).optional(),
 			})
 			.refine(

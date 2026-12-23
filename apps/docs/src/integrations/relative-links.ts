@@ -12,8 +12,15 @@ import { contentRoot } from './content-root';
 const RELATIVE_PAGE = /^(\.{1,2}\/[^#?]*?\.mdx?)(#.*)?$/;
 
 /**
- * `./loops.mdx#ranges` → `/docs/theme-xml/tags/loops#ranges`. Returns `undefined` for other links and throws if
- * the target file doesn't exist.
+ * Resolves a relative link to a page file into the URL of the page.
+ *
+ * @example
+ * In the folder `theme-xml/tags`: `./loops.mdx#ranges` → `/docs/theme-xml/tags/loops#ranges`
+ *
+ * @param url The link as written.
+ * @param file The absolute path of the file that holds the link.
+ * @returns The site URL, or `undefined` for any other link.
+ * @throws If the linked file doesn't exist.
  */
 async function resolveUrl(
 	url: string,
@@ -38,7 +45,7 @@ async function resolveUrl(
 	return getPageUrl(fileToSlug(path.split(sep).join('/'))) + (match[2] ?? '');
 }
 
-/** Links `[text](url)` and definitions `[label]: url`. */
+/** A link `[text](url)` or a definition `[label]: url`. */
 type UrlNode = Extract<MdastTarget, { type: 'link' | 'definition' }>;
 
 async function rewrite(node: Readonly<UrlNode>, ctx: MdastVisitorContext) {
@@ -50,7 +57,12 @@ async function rewrite(node: Readonly<UrlNode>, ctx: MdastVisitorContext) {
 	}
 }
 
-/** Turns links to page files, like `[b:loop](../tags/loops.mdx)`, into site URLs. */
+/**
+ * Turns links to page files into site URLs.
+ *
+ * @example
+ * In the folder `theme-xml/data`: `[b:loop](../tags/loops.mdx)` → `[b:loop](/docs/theme-xml/tags/loops)`
+ */
 export const relativeLinks: MdastPluginDefinition = {
 	name: 'relative-links',
 	link: rewrite,

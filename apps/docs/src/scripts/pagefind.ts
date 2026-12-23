@@ -1,9 +1,6 @@
-/**
- * Browser client for the Pagefind index, shared by the search dialog, the 404 page and WebMCP.
- * The index only exists after a build, not in `astro dev`.
- */
+/** @file Browser client for the Pagefind index, which only exists after a build, not in `astro dev`. */
 
-/** Filter names, set with `data-pagefind-filter` in `DocsLayout`. */
+/** The names of the search filters. */
 export const pagefindFilters = { section: 'section', topic: 'topic' } as const;
 
 export interface PagefindResult {
@@ -14,7 +11,12 @@ export interface PagefindResult {
 	sub_results: { title: string; url: string; excerpt: string }[];
 }
 
-/** Page counts per filter value: `{ section: { 'Blogger Theme XML': 81 } }`. */
+/**
+ * Page counts per filter value.
+ *
+ * @example
+ * `{ section: { 'Blogger Theme XML': 81 } }`
+ */
 type PagefindFilters = Record<string, Record<string, number>>;
 
 interface SearchOptions {
@@ -30,7 +32,7 @@ interface Pagefind {
 	init(): Promise<void>;
 	filters(): Promise<PagefindFilters>;
 	search(term: string | null, options?: SearchOptions): Promise<Search>;
-	/** Resolves to `null` when superseded by a later call. */
+	/** @returns The search, or `null` when superseded by a later call. */
 	debouncedSearch(
 		term: string | null,
 		options?: SearchOptions,
@@ -38,7 +40,7 @@ interface Pagefind {
 	): Promise<Search | null>;
 }
 
-/** Site base path without a trailing slash, `''` at the domain root. */
+/** The base path of the site without a trailing slash, `''` at the domain root. */
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 let pagefind: Promise<Pagefind> | undefined;
@@ -59,7 +61,12 @@ export function loadPagefind(): Promise<Pagefind> {
 	return pagefind;
 }
 
-/** `/docs/x/loops.html#ranges` → `/docs/x/loops#ranges`, the URL the page is served at. */
+/**
+ * The URL a page is served at.
+ *
+ * @example
+ * `/docs/x/loops.html#ranges` → `/docs/x/loops#ranges`
+ */
 export function cleanUrl(url: string): string {
 	return url.replace(/\.html(?=#|$)/, '').replace(/(.)\/$/, '$1');
 }

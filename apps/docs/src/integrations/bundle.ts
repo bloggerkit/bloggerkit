@@ -3,8 +3,15 @@ import { build, type Plugin } from 'rolldown';
 const query = '?bundle';
 
 /**
- * `import code from './script.ts?bundle'` gives the script and its imports as one minified string, to inline with
- * `<script is:inline set:html={code} />`.
+ * A Vite plugin that imports a script and its own imports as one minified string, for inlining.
+ *
+ * @example
+ * ```astro
+ * ---
+ * import code from './script.ts?bundle';
+ * ---
+ * <script is:inline set:html={code} />
+ * ```
  */
 export function bundle(): Plugin {
 	return {

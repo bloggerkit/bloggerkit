@@ -2,8 +2,13 @@ import { author } from '../site';
 import type { Author, PageAuthor } from '../types';
 
 /**
- * Falls back to the site author. An entry with the site author's GitHub username or URL becomes the `author` object
- * itself, so callers can compare by reference. Names are not compared: someone else can have the same name.
+ * Fills in the missing fields of a page's authors.
+ *
+ * Names are not compared with the site author's, since someone else can have the same name.
+ *
+ * @param authors The authors in the frontmatter. Defaults to the site author.
+ * @returns The authors. One with the site author's GitHub username or URL is the {@link author} object itself, so it can
+ * be compared by reference.
  */
 export function getPageAuthors(authors: PageAuthor[] | undefined): Author[] {
 	return (authors ?? [author]).map((who): Author => {

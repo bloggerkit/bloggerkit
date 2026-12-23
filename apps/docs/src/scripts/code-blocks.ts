@@ -1,7 +1,8 @@
 /**
- * Code block buttons: line numbers, wrapping and copy.
- * Loaded once by the layouts. Inside `CodeBlock.astro`, Astro added it several times on pages with tabs.
+ * @file The buttons of code blocks: line numbers, wrapping and copy. Loaded once per page, not by each code block, since
+ * Astro added it several times on pages with tabs.
  */
+
 import { onPage } from './page';
 
 /** Each toggle: the button's attribute, the state it sets on the block, and the button titles when on and off. */
@@ -20,7 +21,14 @@ const toggles = [
 	],
 ] as const;
 
-// Toggles the state on the block; in `<CodeTabs>`, every block of the group follows the clicked one
+/**
+ * Toggles a state on the button's code block. In a tab group, every block follows the clicked one.
+ *
+ * @param buttonAttribute The attribute that marks this kind of button.
+ * @param state The attribute set on the block while the state is on.
+ * @param on The button title while the state is on.
+ * @param off The button title while the state is off.
+ */
 function toggle(
 	button: HTMLButtonElement,
 	buttonAttribute: string,

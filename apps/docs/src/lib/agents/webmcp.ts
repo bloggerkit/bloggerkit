@@ -1,4 +1,4 @@
-/** Implemented in `src/scripts/webmcp/tools.ts`. */
+/** The names of the WebMCP tools. */
 export const webMcpToolNames = [
 	'search_docs',
 	'list_topics',
@@ -16,8 +16,9 @@ export const webMcpToolNames = [
 export type WebMcpToolName = (typeof webMcpToolNames)[number];
 
 /**
- * See https://webmachinelearning.github.io/webmcp/. This file holds only names and types, since the build imports
- * it too.
+ * A tool that a page offers to in-browser AI agents.
+ *
+ * @see https://webmachinelearning.github.io/webmcp/
  */
 export interface ModelContextTool {
 	name: WebMcpToolName;
@@ -28,7 +29,7 @@ export interface ModelContextTool {
 	annotations?: { readOnlyHint?: boolean };
 }
 
-/** `document.modelContext` */
+/** The type of `document.modelContext`. */
 export interface ModelContext {
 	registerTool(tool: ModelContextTool): Promise<void> | void;
 }

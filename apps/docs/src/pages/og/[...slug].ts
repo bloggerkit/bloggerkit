@@ -19,10 +19,15 @@ function place(slug: string): Pick<ImageData, 'section' | 'folder' | 'url'> {
 	};
 }
 
-/** `/og/docs/x/image.png` → `docs/x/image.png`, the `slug` param. */
+/**
+ * The `slug` param of an image URL.
+ *
+ * @example
+ * `/og/docs/x/image.png` → `docs/x/image.png`
+ */
 const param = (url: string) => url.slice(imageRoute.length + 1);
 
-/** One image per page and folder overview, plus `/og/site/image.png` for the home, `/docs` and 404 pages. */
+/** One image per page and folder overview, plus the image of the site. */
 export const getStaticPaths = (async () => {
 	const pages = await getPages();
 	const images: [string, ImageData][] = [

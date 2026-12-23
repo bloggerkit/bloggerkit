@@ -1,12 +1,17 @@
 import { docsRoute, getPageMarkdownUrl } from '../../lib/routes';
 import { base, cleanUrl } from '../pagefind';
 
-/** Includes the site base path. */
+/** The URL path of the docs, with the site base path. */
 const docs = `${base}${docsRoute}`;
 
 /**
- * Normalizes a path or same-origin URL to a docs path without hash or query: `/docs/theme-xml/tags/loops`.
- * Defaults to the current page; throws for anything outside `/docs`.
+ * Normalizes a docs URL to a path without hash or query.
+ *
+ * @example
+ * `https://<site>/docs/theme-xml/tags/loops.html#ranges` → `/docs/theme-xml/tags/loops`
+ *
+ * @param value A path or same-origin URL. Defaults to the current page.
+ * @throws If it is outside the docs.
  */
 export function docsPath(value: unknown): string {
 	const url = new URL(
@@ -28,7 +33,11 @@ export function docsPath(value: unknown): string {
 export const text = (html: string) =>
 	new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
 
-/** Uses the live `document` for the current page, otherwise fetches the built HTML. */
+/**
+ * The document of a page: the live one for the current page, otherwise parsed from the built HTML.
+ *
+ * @throws If there is no page at the path.
+ */
 export async function pageDocument(path: string): Promise<Document> {
 	if (path === cleanUrl(location.pathname)) {
 		return document;
@@ -40,14 +49,18 @@ export async function pageDocument(path: string): Promise<Document> {
 	return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
 
-/** `undefined` for a folder overview, which has no Markdown. */
+/**
+ * Fetches the Markdown of a page.
+ *
+ * @returns The Markdown, or `undefined` for a folder overview, which has none.
+ */
 export async function pageMarkdown(path: string): Promise<string | undefined> {
 	const slug = path.slice(docs.length).replace(/^\//, '');
 	const response = await fetch(`${base}${getPageMarkdownUrl(slug)}`);
 	return response.ok ? await response.text() : undefined;
 }
 
-/** Extracts a page's title, breadcrumbs, headings and previous/next links from its HTML. */
+/** Extracts a page's title, description, breadcrumbs, headings and previous/next links from its HTML. */
 export function describe(doc: Document, path: string) {
 	const link = (selector: string) => {
 		const anchor = doc.querySelector<HTMLAnchorElement>(selector);

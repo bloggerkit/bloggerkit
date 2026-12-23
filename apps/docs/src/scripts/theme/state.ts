@@ -1,13 +1,12 @@
 /**
- * The user's theme choice is stored in `localStorage`. The resolved theme is set as `data-theme` on `<html>`.
- * Shared by `init.ts`, the header's theme menu and the WebMCP `set_theme` tool.
+ * @file The user's theme choice, stored in `localStorage`, and the theme it resolves to, set as `data-theme` on `<html>`.
  */
 
 export const themeChoices = ['light', 'dark', 'auto'] as const;
 export type ThemeChoice = (typeof themeChoices)[number];
 export type Theme = Exclude<ThemeChoice, 'auto'>;
 
-/** Browser `theme-color` per theme; must match `--background` in `src/styles/globals.css`. */
+/** The browser `theme-color` per theme. Must match the `--background` color of the theme. */
 export const themeColors: Record<Theme, string> = {
 	dark: '#121212',
 	light: '#f5f5f5',
@@ -20,7 +19,11 @@ export const themeChangeEvent = 'theme-change';
 export const isThemeChoice = (value: unknown): value is ThemeChoice =>
 	themeChoices.includes(value as ThemeChoice);
 
-/** Returns `auto` if nothing is stored or storage is blocked. */
+/**
+ * Reads the stored choice.
+ *
+ * @returns The choice, or `auto` if nothing is stored or storage is blocked.
+ */
 export function readChoice(): ThemeChoice {
 	try {
 		const stored = localStorage.getItem(storageKey);
@@ -30,7 +33,7 @@ export function readChoice(): ThemeChoice {
 	}
 }
 
-/** `auto` follows the system preference. */
+/** The theme of a choice. `auto` follows the system preference. */
 export function resolveTheme(choice: ThemeChoice): Theme {
 	if (choice !== 'auto') {
 		return choice;
@@ -38,7 +41,11 @@ export function resolveTheme(choice: ThemeChoice): Theme {
 	return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
-/** Also used on the incoming document during a client-router swap. */
+/**
+ * Sets the theme of a document.
+ *
+ * @param doc The current document, or one about to be swapped in.
+ */
 export function applyTheme(doc: Document, theme: Theme): void {
 	doc.documentElement.setAttribute('data-theme', theme);
 	doc
@@ -46,7 +53,7 @@ export function applyTheme(doc: Document, theme: Theme): void {
 		?.setAttribute('content', themeColors[theme]);
 }
 
-/** Stores the choice and fires `themeChangeEvent`. */
+/** Stores the choice and fires {@link themeChangeEvent}. */
 export function chooseTheme(choice: ThemeChoice): void {
 	try {
 		localStorage.setItem(storageKey, choice);
@@ -54,7 +61,11 @@ export function chooseTheme(choice: ThemeChoice): void {
 	document.dispatchEvent(new CustomEvent(themeChangeEvent));
 }
 
-/** Calls `listener` when the choice changes in another tab or the system theme changes. */
+/**
+ * Listens for theme changes from outside this page.
+ *
+ * @param listener Called when the choice changes in another tab or the system theme changes.
+ */
 export function onExternalThemeChange(listener: () => void): void {
 	matchMedia('(prefers-color-scheme: light)').addEventListener(
 		'change',

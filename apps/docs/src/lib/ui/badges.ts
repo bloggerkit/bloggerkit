@@ -1,4 +1,4 @@
-/** Border, background and text colors, shared by Blogger source and level badges. */
+/** The border, background and text colors of a badge. */
 export const badgeTones = {
 	green:
 		'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',

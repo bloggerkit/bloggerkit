@@ -1,4 +1,4 @@
-// Components every MDX page can use without importing them (passed in by `src/components/content/index.ts`)
+/** @file Components every MDX page can use without importing them. */
 
 export { default as CodeBlock } from '@/components/content/CodeBlock.astro';
 export { default as Accordion } from './Accordion.astro';

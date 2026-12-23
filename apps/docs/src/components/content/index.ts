@@ -1,4 +1,5 @@
-// Components passed to MDX: replacements for h2–h4 and `<pre>`, plus the components every page can use
+/** @file Components passed to MDX: replacements for h2–h4 and `<pre>`, plus those every page can use. */
+
 import * as mdx from '@/components/mdx';
 import H2 from './H2.astro';
 import H3 from './H3.astro';

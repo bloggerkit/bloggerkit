@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
 import { contentDir } from '../lib/routes';
 
-/** The content folder's absolute path, for integrations that read the files. */
+/** The absolute path of the content folder. */
 export const contentRoot = resolve(process.cwd(), contentDir);

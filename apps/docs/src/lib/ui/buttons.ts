@@ -1,6 +1,6 @@
 /**
- * Large buttons on the home and 404 pages. Combine with `class:list`. Works on `<a>` and `<button>`; add
- * `cursor-pointer` to a `<button>`.
+ * @file Classes of large buttons, for `<a>` and `<button>`. Combine them with `class:list`, and add `cursor-pointer` to a
+ * `<button>`.
  */
 
 export const buttonBase =

@@ -8,7 +8,13 @@ interface PageTitleParts {
 	section?: string;
 }
 
-/** `b:loop – Blogger Theme XML`, or `Comments – Guides – …` for a shared title: the Open Graph title. */
+/**
+ * A page's title with its section, and its folder when several pages share the title.
+ *
+ * @example
+ * - `b:loop – Blogger Theme XML`
+ * - `Comments – Guides – Blogger Theme XML`
+ */
 export function getPageHeading({
 	title,
 	titleFolder,
@@ -23,7 +29,12 @@ export function getPageHeading({
 		.join(' – ');
 }
 
-/** `b:loop – Blogger Theme XML | Blogger Kit`: the `<title>` of a page other than the home page. */
+/**
+ * The `<title>` of a page other than the home page.
+ *
+ * @example
+ * `b:loop – Blogger Theme XML | Blogger Kit`
+ */
 export function getPageTitle(parts: PageTitleParts): string {
 	return `${getPageHeading(parts)} | ${appName}`;
 }

@@ -17,12 +17,14 @@ export type ImageData = {
 
 export const WIDTH = 1200;
 export const HEIGHT = 630;
-// Satori adds padding on top of width and height, so the box is the image size minus padding
+/** Satori adds padding on top of width and height, so the box is the image size minus padding. */
 const PADDING_X = 72;
 const PADDING_Y = 64;
 
-// Satori can't read woff2, so these are the static woff files, inlined as data URLs. They are decoded on the
-// first render, not when a page only imports `WIDTH` and `HEIGHT`
+/**
+ * Fetches a font inlined as a data URL. The fonts are static woff files, since Satori can't read woff2, and are decoded
+ * on the first render, not on import.
+ */
 const decode = async (url: string) => (await fetch(url)).arrayBuffer();
 const readFonts = async () => {
 	const [dmSans400, dmSans600, mono400, mono500] = await Promise.all(
@@ -52,20 +54,20 @@ const readFonts = async () => {
 	];
 };
 
-// The `Logo.astro` mark, as a light tile for the dark image
+/** The site's mark, as a light tile for the dark image. */
 const logo = `data:image/svg+xml;base64,${btoa(
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#fafafa"/><rect x="128" y="128" width="256" height="64" rx="32" fill="#171717"/><rect x="128" y="224" width="160" height="64" rx="32" fill="#171717"/><rect x="128" y="320" width="256" height="64" rx="32" fill="#171717"/></svg>',
 )}`;
 
-// An SVG arrow, because the latin font subsets have no → glyph
+/** An SVG arrow, because the latin font subsets have no → glyph. */
 const arrow = `data:image/svg+xml;base64,${btoa(
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#d4d4d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
 )}`;
 
-/** SVG text to bytes, for sharp. */
+/** Turns SVG text into bytes. */
 const encoder = new TextEncoder();
 
-/** Satori accepts plain objects shaped like React elements. */
+/** A plain object shaped like a React element, which Satori accepts. */
 type Node = { type: string; props: Record<string, unknown> };
 const h = (
 	type: string,
@@ -81,10 +83,19 @@ const h = (
 	},
 });
 
-/** Titles that look like code (`b:loop`, `data:blog`, `<…>`) are set in the mono font. */
+/**
+ * Whether a title looks like code.
+ *
+ * @example
+ * `b:loop`, `data:blog` and `<…>` do
+ */
 const isCode = (title: string) => /^(b|data|expr):|^</.test(title);
 
-/** Keeps the title within two lines. Code is wider, so it counts as longer. */
+/**
+ * The font size that keeps a title within two lines.
+ *
+ * @param code Whether the title is set in the mono font, which is wider, so it counts as longer.
+ */
 function titleSize(title: string, code: boolean) {
 	const length = title.length * (code ? 1.15 : 1);
 	if (length <= 16) {
@@ -100,8 +111,9 @@ function titleSize(title: string, code: boolean) {
 }
 
 /**
- * A faint grid with a glow at the top right, shared by every image. It is rendered once and each page's text is
- * composited on top, because rasterizing the tiled grid is most of the cost of an image.
+ * A faint grid with a glow at the top right, the same for every image.
+ *
+ * Rasterizing the tiled grid is most of the cost of an image, so it is rendered once and the text composited on top.
  */
 function background(): Node {
 	return h('div', {
@@ -250,7 +262,7 @@ function card({ title, description, section, folder, url }: ImageData): Node {
 	);
 }
 
-/** Imported lazily, since only these images need satori and sharp. */
+/** Loads satori and sharp on first use, since only rendering needs them. */
 const loadRenderers = async () => {
 	const [{ default: satori }, { default: sharp }] = await Promise.all([
 		import('satori'),
@@ -271,7 +283,11 @@ const loadRenderers = async () => {
 };
 let renderers: ReturnType<typeof loadRenderers> | undefined;
 
-/** Returns a 1200×630 PNG. */
+/**
+ * Renders an Open Graph image.
+ *
+ * @returns A PNG of {@link WIDTH} × {@link HEIGHT} pixels.
+ */
 export async function renderImage(
 	data: ImageData,
 ): Promise<Uint8Array<ArrayBuffer>> {

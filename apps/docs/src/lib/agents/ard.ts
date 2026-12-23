@@ -8,8 +8,10 @@ import { webMcpToolNames } from './webmcp';
 export const ardPath = '/.well-known/ard.json';
 
 /**
- * Agentic Resource Discovery manifest (https://agenticresourcediscovery.org/spec/). It lists only the Agent Skill,
- * which points agents to `llms.txt`, the page Markdown and the WebMCP tools. ARD has no media type for those.
+ * The Agentic Resource Discovery manifest. It lists only the Agent Skill, since ARD has no media type for `llms.txt`,
+ * page Markdown or WebMCP tools.
+ *
+ * @see https://agenticresourcediscovery.org/spec/
  */
 export async function getArdManifest() {
 	const sections = getSections().map((section) => section.name);

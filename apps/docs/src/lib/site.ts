@@ -1,23 +1,23 @@
 import { contentDir } from './routes';
 
-// Build-time only. Browser code should import `routes.ts` instead
+/** @file The settings of the site. Build-time only, not for browser code. */
 
 export const appName = 'Blogger Kit';
 export const appDescription =
 	'Guides and references for building on Blogger: the theme language, Blogger tools and the Blogger Kit packages.';
-/** Shown after the site name in the home page title. */
+/** What the site is, in a few words. */
 export const appTagline = 'Docs for building on Blogger';
-/** Credited on every page without `authors` in its frontmatter. */
+/** The site author, credited on pages without their own authors. */
 export const author = {
 	name: 'Deo Kumar',
 	url: 'https://github.com/kumardeo',
 	github: 'kumardeo',
 };
 
-/** The footer shows `© 2026`, later `© 2026–2027`. */
+/** The first year of the copyright. */
 export const copyrightSince = 2026;
 
-/** Astro's `site`, set in `astro.config.ts`. */
+/** The address of the site. */
 export const site = new URL(import.meta.env.SITE);
 
 export const publisher = {
@@ -35,10 +35,10 @@ const gitConfig = {
 	projectDir: 'apps/docs',
 };
 export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
-/** As in `LICENSE.md`. */
+/** The copyright line of the license. */
 export const copyrightNotice = `Copyright (c) ${copyrightSince}-present ${author.name} (${publisher.name}) and ${appName} contributors`;
 
-/** The text of the docs is under `text`; the code examples and the site source under `code`. See `LICENSE.md`. */
+/** The licenses of the docs: `text` for their text, `code` for the code examples and the site source. */
 export const license = {
 	text: {
 		name: 'CC BY 4.0',
@@ -50,14 +50,19 @@ export const license = {
 	},
 };
 
-/** `file` is relative to `src/content/docs`, e.g. `theme-xml/tags/loops.mdx`. */
+/**
+ * The GitHub URL of a page's source.
+ *
+ * @param file The path in {@link contentDir}, e.g. `theme-xml/tags/loops.mdx`.
+ */
 export function getSourceUrl(file: string): string {
 	return `${githubUrl}/blob/${gitConfig.branch}/${gitConfig.projectDir}/${contentDir}/${file}`;
 }
 
 /**
- * Chrome origin trial tokens, added to every page. Chrome enables WebMCP only on origins with a token from
- * https://developer.chrome.com/origintrials/. Tokens are public, not secrets.
+ * Chrome origin trial tokens. Chrome enables WebMCP only on origins with a token. Tokens are public, not secrets.
+ *
+ * @see https://developer.chrome.com/origintrials/
  */
 export const originTrialTokens: string[] = [
 	// WebMCP, for https://fineshop.app and its subdomains, until 2027-03-30

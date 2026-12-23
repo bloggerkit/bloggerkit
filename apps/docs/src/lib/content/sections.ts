@@ -3,7 +3,7 @@ import { contentDir, fileToSlug, getPageUrl } from '../routes';
 import type { IconName } from '../ui/lucide';
 import type { Meta } from './meta';
 
-/** Ordered by each folder's `meta.ts` `pages` (see `Meta.pages`). */
+/** An item of the sidebar tree, in the order of {@link Meta.pages}. */
 export type TreeNode =
 	| { type: 'page'; slug: string }
 	| { type: 'separator'; name: string }
@@ -21,7 +21,7 @@ export interface Folder {
 	children: TreeNode[];
 }
 
-/** A top-level folder with `section: true` in its `meta.ts`. It gets its own sidebar and home page card. */
+/** A top-level folder with {@link Meta.section} set. */
 export interface Section {
 	/** Folder name, e.g. `theme-xml`. */
 	id: string;
@@ -32,7 +32,7 @@ export interface Section {
 	folder: Folder;
 }
 
-// Vite globs must be literals, so this repeats `contentDir` from `routes.ts`
+/** The settings of every folder by file path. Vite globs must be literals, so this repeats {@link contentDir}. */
 const metas = import.meta.glob<{ default: Meta }>(
 	'/src/content/docs/**/meta.ts',
 	{ eager: true },
@@ -134,7 +134,7 @@ async function readFolder(slug: string, name: string): Promise<Folder> {
 	};
 }
 
-// Read once when this module loads (top-level `await`), so `getTree()` and its callers stay synchronous
+/** Read once when this module loads (top-level `await`), so reading it stays synchronous. */
 const tree = await readFolder('', 'Docs');
 
 export function getTree(): Folder {
@@ -162,7 +162,7 @@ const sections: Section[] = tree.children.flatMap((node) => {
 	];
 });
 
-/** In root `meta.ts` order. Sections without pages are skipped. */
+/** The sections with pages, in the order of the root `meta.ts`. */
 export function getSections(): Section[] {
 	return sections;
 }
@@ -179,7 +179,7 @@ export function getTopics(section: Section): Folder[] {
 	);
 }
 
-/** A section and its topics, for the search filters. */
+/** The names of a section and its topics. */
 export interface SectionTopics {
 	name: string;
 	/** `id` is the topic's slug, e.g. `theme-xml/tags`, so it stays unique when sections share topic names. */
@@ -196,7 +196,11 @@ export function getTopicCatalog(): SectionTopics[] {
 	}));
 }
 
-/** The section subfolder that holds a slug. A topic's own `index` page counts as inside it. */
+/**
+ * The topic that holds a page. A topic's own `index` page counts as inside it.
+ *
+ * @returns The topic, or `undefined` for a page directly in a section.
+ */
 export function getTopic(slug: string): Folder | undefined {
 	return getBreadcrumbs(`${slug}/`)[1];
 }
@@ -213,7 +217,7 @@ export function* walk(folder: Folder): Generator<string> {
 	}
 }
 
-/** Excludes the folder's own `index` page, matching the count on folder cards. */
+/** The number of pages in a folder and its subfolders, without the folder's own `index` page. */
 export function countPages(folder: Folder): number {
 	return [...walk(folder)].filter((slug) => slug !== folder.slug).length;
 }
@@ -233,7 +237,7 @@ function* folders(folder: Folder): Generator<Folder> {
 	}
 }
 
-/** Folders without an `index` page. Each gets a generated overview page. */
+/** The folders without an `index` page. */
 export function getOverviewFolders(): Folder[] {
 	return [...folders(getTree())].filter(
 		(folder) => folder.slug !== '' && !hasIndex(folder),
@@ -241,8 +245,10 @@ export function getOverviewFolders(): Folder[] {
 }
 
 /**
- * Folders above a slug, from the section down: `theme-xml/tags/loops` → [Blogger Theme XML, Tags]. Never
- * includes the slug's own folder, even for an `index` page.
+ * The folders above a page, from the section down. Never includes the slug's own folder, even for an `index` page.
+ *
+ * @example
+ * `theme-xml/tags/loops` → the folders `theme-xml` and `theme-xml/tags`
  */
 export function getBreadcrumbs(slug: string): Folder[] {
 	const path: Folder[] = [];

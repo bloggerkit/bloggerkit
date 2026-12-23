@@ -10,14 +10,15 @@ import { BLOGGER_SOURCES } from '../ui/blogger-sources';
 import { licenseNote } from './license-note';
 import { webMcpToolNames } from './webmcp';
 
-/** Also the folder under `/skills/`. Agent Skills allow only lowercase letters and hyphens. */
+/** The skill's name and folder. Agent Skills allow only lowercase letters and hyphens. */
 export const skillName = 'bloggerkit-docs';
 export const skillPath = `/skills/${skillName}/SKILL.md`;
 export const skillDescription = `Answer questions about building on Blogger, mainly Blogger theme XML (b: tags, expressions, data: values, widgets, the skin), from the ${appName} docs. Use it to look up a tag, an expression or a data value, to find working theme code, or to check whether a behavior is documented by Google or only observed.`;
 
 /**
- * `SKILL.md` of the Agent Skill (https://agentskills.io/specification). Tells agents how to find and read pages,
- * with the current sections and topics.
+ * The `SKILL.md` of the Agent Skill: how to find and read pages, with the current sections and topics.
+ *
+ * @see https://agentskills.io/specification
  */
 export function getSkill(): string {
 	const url = (path: string) => new URL(path, site).href;
