@@ -24,28 +24,7 @@ Besides the theme's own markup, a page gets Blogger's widget stylesheets (`css_b
 
 The theme's own CSS is untouched: `<b:skin>` and `<style>` elements render as before. What goes is Blogger's styling of the widgets, so every widget the theme does not style itself appears as plain HTML, and so does Blogger's markup that some built-in includables render. <BloggerSource kind="observed" />
 
-`authorization.css` goes too. It is the file that makes elements with the class `blog-admin` visible to the signed-in owner, so a theme that wants owner-only links loads it on demand. A theme can check for the owner this way: <BloggerSource kind="observed" />
-
-```js title="Is the visitor the blog owner?"
-function isBlogOwner(blogId) {
-  return new Promise((resolve) => {
-    // hidden by its own rule; for the owner, Blogger's file shows .blog-admin elements
-    const probe = document.createElement('div');
-    probe.className = 'owner-probe blog-admin';
-    probe.innerHTML = '<style>.owner-probe{display:none}</style>';
-    document.body.append(probe);
-    const sheet = document.createElement('link');
-    sheet.rel = 'stylesheet';
-    sheet.href = `https://www.blogger.com/dyn-css/authorization.css?targetBlogID=${blogId}`;
-    const finish = (owner) => { probe.remove(); resolve(owner); };
-    sheet.onload = () => finish(getComputedStyle(probe).display === 'block');
-    sheet.onerror = () => finish(false);
-    document.head.append(sheet);
-  });
-}
-```
-
-The blog id comes from the theme, `"<b:eval expr='(data:blog.blogId + "").jsonEscaped'/>"`, printed into a JSON block or a `data-` attribute.
+`authorization.css` goes too, the file that shows edit and delete links to the blog's admins. A theme that wants such links loads it itself, see [Admin controls](./admin-controls.mdx#with-bcssfalse). <BloggerSource kind="observed" />
 
 ## What changes with `b:js='false'`
 

@@ -95,7 +95,7 @@ The version shows on the blog in the `data-version` attribute of each widget, `<
 `b:css='false'` stops Blogger from linking its stylesheets: <BloggerSource kind="observed" />
 
 - `https://www.blogger.com/static/v1/widgets/ID-css_bundle_VERSION.css`, the default styles of the widgets;
-- `https://www.blogger.com/dyn-css/authorization.css?…`, the styles of the admin controls.
+- `https://www.blogger.com/dyncss/ID/authorization.css`, which shows the [admin controls](../guides/admin-controls.mdx) to the visitors they are for.
 
 Every layouts version 3 theme of Blogger sets `b:css='false'`, and its pages link neither file. A classic theme, without the attribute, links both. With `b:css='true'`, the `<head>` gets `<link href='https://www.blogger.com/static/v1/widgets/…-css_bundle_v2.css' rel='stylesheet' …>`. <BloggerSource kind="observed" />
 

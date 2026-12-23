@@ -1,0 +1,145 @@
+---
+title: Admin controls
+description: Show edit and delete links only to the blog's admins, or to the author of a post or comment, with authorization.css and the blog-admin and pid classes.
+level: intermediate
+prerequisites:
+  - theme-xml/tags/attributes
+  - theme-xml/reference/root-attributes
+published: 2026-12-23
+---
+
+Blogger renders the same page for every visitor, so a theme can not test in XML who is reading it. Links for some visitors only, such as "Edit" on a post or "Delete" on a comment, are in the page for everyone and hidden with CSS. A stylesheet of Blogger, `authorization.css`, then shows them to the visitors they are for. <BloggerSource kind="observed" />
+
+```xml title="An edit link for the admins and the author of the post" /blog-admin/ /data:post.postAuthorClass/
+<span expr:class='"item-control blog-admin " + data:post.postAuthorClass'>
+  <a expr:href='path(data:blog.bloggerUrl, ("blog/post/edit/" + data:blog.blogId + "/" + data:post.id))' rel='nofollow'>Edit</a>
+</span>
+```
+
+<Callout type="warn" title="This is not access control">
+The links are in the page source of every visitor. Hide only what is harmless to see, never private data. What protects an action is the page the link opens, which asks the visitor to sign in with the right account.
+</Callout>
+
+## What `authorization.css` holds
+
+Blogger writes the file for the visitor who asks for it, from the Google account they are signed in with: <BloggerSource kind="observed" />
+
+<CodeTabs>
+
+```css title="An admin of the blog"
+div.blog-admin, div.pid-123456 { display:block; }
+span.blog-admin, span.pid-123456 { display:inline; }
+```
+
+```css title="Another signed-in user"
+div.pid-654321 { display:block; }
+span.pid-654321 { display:inline; }
+```
+
+</CodeTabs>
+
+For a visitor who is not signed in, the file is empty.
+
+| Class        | Shown to                                    |
+| ------------ | ------------------------------------------- |
+| `blog-admin` | The admins of the blog                      |
+| `pid-NUMBER` | The one user with that number, admin or not |
+
+Three things follow from the rules:
+
+- **Only `<div>` and `<span>` work.** The class does nothing on an `<a>`, a `<button>` or an `<li>`. Put the link inside a `<span>` or a `<div>`.
+- **The file only shows, it never hides.** The theme hides the elements first, see [below](#hiding-the-elements).
+- **`display` is `block` or `inline`.** For a flex layout, style an element inside the `<div>` or the `<span>`.
+
+What an author of the blog who is not an admin gets is not confirmed.
+
+## Where the classes come from
+
+`blog-admin` is written as it is. The `pid-` classes come from the data: <BloggerSource kind="observed" />
+
+| Data                        | Holds                                                 | For                                         |
+| --------------------------- | ----------------------------------------------------- | ------------------------------------------- |
+| `data:post.postAuthorClass` | `pid-123456`, the author of the post                  | Post links, in version 2 of the Blog widget |
+| `data:post.adminClass`      | `blog-admin pid-123456`, the admins and the author    | Post links, from the old quick edit link    |
+| `data:comment.adminClass`   | `blog-admin pid-123456`, the admins and the commenter | The delete link of a comment                |
+
+The classes are the same for every visitor. What differs is the stylesheet that matches them.
+
+### Deleting a comment
+
+A comment can be deleted by an admin and by the user who wrote it, and `data:comment.adminClass` names both:
+
+```xml /data:comment.adminClass/
+<span expr:class='"item-control " + data:comment.adminClass'>
+  <a expr:href='data:comment.deleteUrl' rel='nofollow'><data:messages.deleteComment/></a>
+</span>
+```
+
+See the [comment fields](../data/comments.mdx#comment-fields).
+
+## Hiding the elements
+
+Blogger's widget stylesheet, `css_bundle_v2.css`, hides the class `item-control`: <BloggerSource kind="observed" />
+
+```css
+.item-control { display: none }
+```
+
+`span.blog-admin` is more specific than `.item-control`, so it wins whichever stylesheet comes first. A theme that writes its own rule keeps it to a single class, without an id, a second class or `!important`, or the elements stay hidden for everyone.
+
+## With `b:css='false'`
+
+[`b:css='false'`](../reference/root-attributes.mdx#bcss) removes both files, so the theme does the work of both. It hides the class in its skin:
+
+```css
+.item-control { display: none; }
+```
+
+and links the file itself: <BloggerSource kind="observed" />
+
+```xml /dyncss/
+<link expr:href='path(data:blog.bloggerUrl, ("dyncss/" + data:blog.blogId + "/authorization.css"))' rel='stylesheet'/>
+```
+
+The older address, `https://www.blogger.com/dyn-css/authorization.css?targetBlogID=ID`, redirects to this one.
+
+The browser asks for the file again on every page, since Blogger forbids caching it. In the `<head>` it delays the page for visitors who will never see an admin link, so put it at the end of `<body>`.
+
+The file depends on the visitor's Blogger cookies. A browser that blocks third-party cookies is likely to get the empty file, even for an admin, but this is not confirmed. Do not make a link the only way to do something.
+
+## Checking for an admin in JavaScript
+
+A script can not read the rules of a stylesheet from another site, but it can see their effect on an element: <BloggerSource kind="observed" />
+
+```js title="Is the visitor an admin of the blog?"
+function isBlogAdmin(blogId) {
+  return new Promise((resolve) => {
+    // hidden by its own rule; for an admin, Blogger's file shows div.blog-admin
+    const probe = document.createElement('div');
+    probe.className = 'admin-probe blog-admin';
+    probe.innerHTML = '<style>.admin-probe{display:none}</style>';
+    document.body.append(probe);
+    const sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = `https://www.blogger.com/dyncss/${blogId}/authorization.css`;
+    const finish = (admin) => { probe.remove(); resolve(admin); };
+    sheet.onload = () => finish(getComputedStyle(probe).display === 'block');
+    sheet.onerror = () => finish(false);
+    document.head.append(sheet);
+  });
+}
+```
+
+The blog id comes from the theme, `"<b:eval expr='(data:blog.blogId + "").jsonEscaped'/>"`, printed into a JSON block or a `data-` attribute. With a `pid-` class in place of `blog-admin`, the same check tells whether the visitor is the author of a post or a comment.
+
+## Quick edit
+
+Older themes have edit icons for the admins, on posts and widgets. The edit link of posts stopped working with the 2020 dashboard. <BloggerSource kind="deprecated" />
+
+| Part                | What it was                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| `quickedit`         | The includable of the edit icon at the end of a version 1 widget, which no longer does anything |
+| `postQuickEdit`     | The includable of the pencil icon on a post, see [Blog](../widget-types/blog.mdx)               |
+| `data:post.editUrl` | The address the pencil opened, see [post fields](../data/post.mdx)                              |
+
+A theme that wants an edit link builds the address itself, as at the top of this page.
