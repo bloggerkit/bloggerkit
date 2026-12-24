@@ -7,22 +7,46 @@ prerequisites:
   - theme-xml/layout/widgets
   - theme-xml/styles/skin
 published: 2026-10-26
+updated: 2026-12-23
 ---
 
-The Layout tab of the dashboard opens the Layout editor, where the blog owner adds, moves, edits and removes widgets. Blogger builds it from the theme itself: it renders the page with `data:view.isLayoutMode` true and `<body id='layout'>`, draws every section as a box titled with its `name`, and every widget as a box in it. <BloggerSource kind="observed" /> What the owner sees is the theme's own markup and CSS, plus the CSS of `<b:template-skin>`.
+The Layout tab of the dashboard opens the Layout editor, where the blog owner adds, moves, edits and removes widgets. Blogger builds it from the theme itself: it renders the page with `data:view.isLayoutMode` true and `<body id='layout'>`, keeps its elements without their text, draws every section as a box titled with its `name`, and every widget as a box in it. <BloggerSource kind="observed" /> The boxes are arranged by the theme's own structure and the CSS of `<b:template-skin>`.
 
 ```xml title="Two columns in the Layout editor"
 <b:template-skin><![CDATA[
 body#layout .page { display: flex; gap: 16px; }
 body#layout .content { width: 64%; }
 body#layout .sidebar { width: 36%; }
-body#layout .sidebar[hidden], body#layout .is-empty { display: block; }
 ]]></b:template-skin>
 ```
 
-Without these rules, a theme whose columns are placed by a grid, a media query or a script often shows its sections stacked, or not at all.
+The theme's own CSS does not apply there. Without these rules, the sections are stacked, whatever the columns on the blog.
 
 ## What the editor renders
+
+The editor does not show the page as it is on the blog. Of the theme's markup outside the sections, it renders the elements, whatever their tag, but not their text, their styles or most of their attributes: <BloggerSource kind="observed" />
+
+| Part of the theme                              | In the editor                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Any element, except `<style>` and `<script>`   | Rendered, with only its `id` and `class`, written plainly or with `expr:` |
+| `<b:tag>`                                      | Rendered, as the element it names                                         |
+| `<b:section>`                                  | A box                                                                     |
+| `<b:widget>`                                   | A box, without the widget's own markup                                    |
+| `<b:template-skin>`                            | Rendered                                                                  |
+| `<b:skin>`, `<style>` and `<script>`           | Ignored                                                                   |
+| `<b:class>` and `<b:attr>`                     | Ignored                                                                   |
+| Other attributes, such as `style` and `hidden` | Dropped                                                                   |
+| Text                                           | Ignored                                                                   |
+
+So the editor has only the CSS of `<b:template-skin>`: the columns, widths and colors of `<b:skin>` never reach it, and what the editor needs of them is written again. Three things follow:
+
+- **Write the classes the editor needs in `class` or `expr:class`.** A class added with `<b:class>` or by a script is not there, so a `body#layout` rule can not match it.
+- **Elements hidden on the blog show in the editor.** The skin, the `style` and `hidden` attributes and the scripts that hide them have no effect, so a closed menu or a hidden block of settings needs no rule to be reachable. Only a false [condition](#detecting-the-editor) removes a section.
+- **Select by `id` or `class`.** Selectors on other attributes, such as `[data-area]`, match nothing on the theme's elements.
+
+### The boxes
+
+The boxes of sections and widgets have elements and classes of their own:
 
 | Element                                                                            | What it is                                                                        | Source                            |
 | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
@@ -42,7 +66,6 @@ Without these rules, a theme whose columns are placed by a grid, a media query o
 
 - A section box is a `div` with the classes of the section, even when the section has a `tag`, and the Layout attributes of the section, such as `maxwidgets` and `showaddelement`, are copied onto it. <BloggerSource kind="observed" /> Its "Add a Gadget" link is missing when `showaddelement` is off or `maxwidgets` is reached. <BloggerSource kind="official" />
 - Widgets are drawn as boxes: their own markup, their `main` and its includables, is not rendered in the editor. Each box has the widget's title, a description of its type and an edit link. <BloggerSource kind="observed" />
-- Everything outside the sections is rendered as on the blog: the theme's HTML, its `<b:skin>`, its `<style>` and `<script>` elements. The editor is a page of the theme, and it pays for whatever the theme loads there.
 - Blogger sets its own `max-width`, `padding`, `margin`, `background-color`, `text-align` and `border` on `body`, the height, background and radius of `div.section`, the backgrounds and margins of `.widget-wrap2` and `.widget-wrap3`, and the height and shadow of `.widget-content`. A rule that changes them needs `!important`. <BloggerSource kind="observed" />
 
 The Header1 widget, as the browser shows it in the editor's DOM:
@@ -66,7 +89,7 @@ The Header1 widget, as the browser shows it in the editor's DOM:
 
 ## Detecting the editor
 
-`data:view.isLayoutMode` is true in the Layout editor, and empty on the blog and in previews. <BloggerSource kind="observed" /> See [data:view](../data/view.mdx). A theme uses it for three things.
+`data:view.isLayoutMode` is true in the Layout editor, and empty on the blog and in previews. <BloggerSource kind="observed" /> See [data:view](../data/view.mdx). A theme uses it for two things.
 
 **Keep conditional sections.** A section hidden by `cond` or `<b:if>` on some pages is hidden in the editor too, unless the condition lets it through:
 
@@ -74,20 +97,11 @@ The Header1 widget, as the browser shows it in the editor's DOM:
 <b:section cond='data:view.isLayoutMode or data:view.isSingleItem' id='after_post' name='After the post' showaddelement='true'/>
 ```
 
-**Skip what the editor does not need.** Analytics, ads, a cookie notice and heavy scripts have no use in the Layout editor:
-
-```xml
-<b:if cond='!data:view.isLayoutMode and !data:view.isPreview'>
-  <script async='async' src='https://www.googletagmanager.com/gtag/js?id=G-0000000000'/>
-</b:if>
-```
-
-**Render a lighter document.** A theme can render a different document in the Layout editor: the skin and the editor CSS in `<head>`, and in `<body>` every section of the theme, including the ones it places in `<head>` on the blog. <BloggerSource kind="observed" />
+**Render another document.** A theme can render a different document in the Layout editor: only the editor CSS in `<head>`, and in `<body>` every section of the theme, including the ones it places in `<head>` on the blog. <BloggerSource kind="observed" />
 
 ```xml title="One document for the editor, one for the blog"
 <b:if cond='data:view.isLayoutMode'>
   <head>
-    <b:include name='site-skin'/>
     <b:include name='layout-css'/>
   </head>
   <body>
@@ -107,7 +121,7 @@ The Header1 widget, as the browser shows it in the editor's DOM:
 </b:if>
 ```
 
-- The skin, the editor CSS and the sections live in Common includables, so each exists once in the file and both branches include it. See [default markups](../layout/default-markups.mdx).
+- The sections live in Common includables, so each exists once in the file and both branches include it. See [default markups](../layout/default-markups.mdx).
 - A section in `<head>` is not displayed by the browser, so it would be invisible in the editor. Rendered in `<body>`, it is a box like any other. See [Widgets in the head](./head-and-seo.mdx#widgets-in-the-head).
 - A `<b:section>` written directly in `<head>` is refused when saving. Here the sections are only included in the head, from a Common includable, as production themes do; whether that passes the save check is not confirmed. See [Content and placement](../layout/sections.mdx#content-and-placement).
 
@@ -128,18 +142,6 @@ body#layout .content { flex: 1 1 64%; }
 body#layout .sidebar { flex: 0 0 34%; }
 body#layout .footer-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 ```
-
-### What the blog hides
-
-Elements the blog hides until a script or a screen size shows them must be shown in the editor, or the sections in them can not be reached:
-
-```css
-body#layout [hidden], body#layout .is-empty, body#layout .mobile-menu { display: block !important; }
-body#layout .sticky, body#layout .fixed-bar { position: static !important; }
-body#layout .lazy, body#layout .fade-in { opacity: 1 !important; transform: none !important; }
-```
-
-Blogger's own themes do the same, showing their `.hidden` and `.invisible` elements and hiding their navigation. <BloggerSource kind="observed" />
 
 ### Sections and widget boxes
 
@@ -178,7 +180,7 @@ The classes mean nothing to Blogger: they only match the theme's own `body#layou
 
 ### A banner
 
-`body#layout::before` and `::after` add text above and below the editor: the name and version of the theme, a link to its documentation. A theme can write them with CSS escapes, so the CDATA only holds ASCII: <BloggerSource kind="observed" />
+The editor ignores the theme's text, but CSS can write some: `body#layout::before` and `::after` add a line above and below the boxes, such as the name and version of the theme. A theme can write them with CSS escapes, so the CDATA only holds ASCII: <BloggerSource kind="observed" />
 
 ```css
 body#layout::before { content: "\00003e  Field Notes theme 2.1 \00003c"; display: block; padding: 8px; font-weight: 600; }
@@ -199,7 +201,6 @@ The editor is the only place most owners ever change their blog. A few attribute
 | Lock the widgets the theme needs, `locked='true'`                                                  | A locked widget can be edited, not removed                   |
 | Give widgets a title that explains them, even when the theme does not show it                      | The title is the label of the box                            |
 | Start every hiding condition with `data:view.isLayoutMode or`                                      | A hidden section can not be edited                           |
-| Show in `body#layout` what the blog hides                                                          | Sections in a closed menu or a hidden block stay reachable   |
 | Give empty sections a minimum height                                                               | An empty section must still be a drop target                 |
 
 <BloggerSource kind="observed" />

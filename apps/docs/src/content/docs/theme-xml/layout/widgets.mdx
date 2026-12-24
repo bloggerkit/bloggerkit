@@ -291,7 +291,7 @@ An empty value removes an attribute. With the three attributes removed, the `div
 </CodeTabs>
 
 <Callout type="warn" title="Keep what Blogger needs">
-The `id` and the `widget` class are how Blogger finds a widget in the page. Its own widget scripts and the Layout editor may rely on them. Remove them only in a theme that does not load Blogger's widget scripts, for example one with `b:js='false'`, and keep them in the Layout editor with `cond='not data:view.isLayoutMode'`.
+The `id` and the `widget` class are how Blogger finds a widget in the page. Its own widget scripts may rely on them. Remove them only in a theme that does not load those scripts, for example one with `b:js='false'`. The Layout editor needs no condition: it does not render `main`, so its boxes keep both.
 </Callout>
 
 A widget can also hide itself when it has nothing to show, by adding a class and an attribute to its own element:

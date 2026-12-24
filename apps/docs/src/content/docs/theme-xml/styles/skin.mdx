@@ -205,7 +205,7 @@ The declarations do not need to render: a skin inside `<b:if cond='false'>` stil
 
 ## The Layout editor
 
-In the Layout editor, Blogger renders the theme in a special mode: `<body>` has `id='layout'`, [`data:view.isLayoutMode`](../data/view.mdx) is true, and sections and widgets are boxes that Blogger styles itself. <BloggerSource kind="observed" /> Style them in `<b:template-skin>` with `body#layout` rules; the elements, their selectors, the properties that need `!important`, and a banner with `body#layout::before` are in [Styling the editor](../guides/layout-editor.mdx#styling-the-editor).
+In the Layout editor, Blogger renders the theme in a special mode: `<body>` has `id='layout'`, [`data:view.isLayoutMode`](../data/view.mdx) is true, and sections and widgets are boxes that Blogger styles itself. <BloggerSource kind="observed" /> The CSS of `<b:skin>` and of `<style>` elements does not apply there, so style the boxes in `<b:template-skin>` with `body#layout` rules; the elements, their selectors, the properties that need `!important`, and a banner with `body#layout::before` are in [Styling the editor](../guides/layout-editor.mdx#styling-the-editor).
 
 ## `<b:variable>` in classic themes
 

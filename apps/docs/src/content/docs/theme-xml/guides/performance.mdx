@@ -180,7 +180,7 @@ if (stored && stored.version === VERSION && Date.now() - stored.time < 3600 * 10
 Analytics, ads and embeds are often the heaviest part of a page. A theme can load them itself, and let the owner choose how in the Theme Designer: right away, deferred, or on the first interaction. <BloggerSource kind="observed" />
 
 ```xml title="Analytics only on public pages, after the first interaction"
-<b:if cond='data:blog.analyticsAccountNumber and !data:view.isPreview and !data:view.isLayoutMode and !data:view.isError'>
+<b:if cond='data:blog.analyticsAccountNumber and !data:view.isPreview and !data:view.isError'>
   <script expr:data-id='data:blog.analyticsAccountNumber' id='analytics-loader'>/*<![CDATA[*/
 (function (id) {
   var load = function () {
@@ -203,7 +203,7 @@ Analytics, ads and embeds are often the heaviest part of a page. A theme can loa
 ```
 
 - `data:blog.analyticsAccountNumber` is the Analytics id of the blog's settings, so the owner sets it in the dashboard.
-- Previews, the Layout editor and 404 pages are not real visits.
+- Previews and 404 pages are not real visits. The Layout editor needs no test, since it [ignores scripts](./layout-editor.mdx#what-the-editor-renders).
 - Lazy loading misses visitors who leave without scrolling or tapping; that is the trade.
 
 ## Fewer requests
