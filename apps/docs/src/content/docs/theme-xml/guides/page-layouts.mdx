@@ -291,7 +291,7 @@ Browsers, apps and crawlers request files that a blog never has: `/.well-known/a
 - A `<b:if>` can choose between two whole documents, each with its own `<head>` and `<body>`. The layout of the theme, its sections and its `<b:skin>`, stays in one branch: a theme has a single skin. <BloggerSource kind="observed" />
 - Put the test before every other branch, so nothing of the theme is rendered for these requests.
 
-The same structure serves other alternate documents: a theme can render a light document in the Layout editor, and an internal document on `/search?view=-XLazyContent` that only holds code for its scripts to fetch. See [Layout editor](./layout-editor.mdx) and [Performance](./performance.mdx).
+The same structure serves other alternate documents: a theme can render another document in the Layout editor, and an internal document on `/search?view=-XLazyContent` that only holds code for its scripts to fetch. See [Layout editor](./layout-editor.mdx) and [Performance](./performance.mdx).
 
 ## Page classes
 

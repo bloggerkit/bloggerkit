@@ -128,6 +128,7 @@ The Layout editor, opened from the **Layout** tab of the dashboard, draws the se
 - `<body>` gets the id `layout`, so CSS can target the editor with `body#layout`. <BloggerSource kind="observed" />
 - `data:view.isLayoutMode` is `true`. On the blog it is empty. <BloggerSource kind="observed" />
 - Each section is drawn with its `name` as a title and an "Add a Gadget" link, unless `showaddelement` turns the link off. <BloggerSource kind="observed" />
+- The theme's elements are rendered, whatever their tag, with their `id` and `class`. Their other attributes and their text, `<b:class>`, `<b:attr>`, `<b:skin>`, `<style>` and `<script>` are [ignored](../guides/layout-editor.mdx#what-the-editor-renders). <BloggerSource kind="observed" />
 - Widgets are not rendered. Each is replaced by a box with its title, its type and an edit link. <BloggerSource kind="observed" />
 
 The CSS of the editor goes in [`<b:template-skin>`](../styles/skin.mdx), with selectors that start with `body#layout`, so the boxes can be arranged like the real page. The editor also runs the conditions of the theme: a section in a condition that is false there disappears from the editor, so such conditions add `data:view.isLayoutMode`. [The Layout editor](../guides/layout-editor.mdx) shows the HTML of the boxes, the CSS, [the conditions](../guides/layout-editor.mdx#detecting-the-editor) and the other techniques. <BloggerSource kind="observed" />

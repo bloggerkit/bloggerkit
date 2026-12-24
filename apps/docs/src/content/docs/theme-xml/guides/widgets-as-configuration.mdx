@@ -271,4 +271,4 @@ A widget renders inside its section, with Blogger's wrapper `<div>`s. For settin
 </div>
 ```
 
-Blogger renders only `id`, `class`, `name` and `tag` of a `<b:section>`: `hidden`, `style` and every other attribute on it are dropped, so the `<div>` around it carries `hidden`. <BloggerSource kind="observed" /> See [Other attributes](../layout/sections.mdx#other-attributes). In the Layout editor, show it again with `body#layout [hidden] { display: block !important; }`, see [What the blog hides](./layout-editor.mdx#what-the-blog-hides).
+Blogger renders only `id`, `class`, `name` and `tag` of a `<b:section>`: `hidden`, `style` and every other attribute on it are dropped, so the `<div>` around it carries `hidden`. <BloggerSource kind="observed" /> See [Other attributes](../layout/sections.mdx#other-attributes). The Layout editor drops `hidden` from the `<div>` too, so the owner sees the section there without any CSS, see [What the editor renders](./layout-editor.mdx#what-the-editor-renders).
