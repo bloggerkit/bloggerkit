@@ -1,5 +1,11 @@
 # blogger-layout
 
+## 0.0.3
+
+### Patch Changes
+
+- [#68](https://github.com/bloggerkit/bloggerkit/pull/68) [`f93e71f`](https://github.com/bloggerkit/bloggerkit/commit/f93e71fea22a12aaf8497013e284c8b97b1b53c8) Thanks [@kumardeo](https://github.com/kumardeo)! - Document how to use the layout styles, and the section classes and customization of `modern`
+
 ## 0.0.2
 
 ### Patch Changes
